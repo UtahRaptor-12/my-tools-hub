@@ -1,0 +1,3945 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khai Triển Tole Pro — Sheet Metal Unfolder CAD/3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; font-family: 'Inter', system-ui, sans-serif; overflow: hidden; }
+    .cad-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .cad-scroll::-webkit-scrollbar-track { background: transparent; }
+    .cad-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    .cad-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+    .canvas-grid-dark {
+      background-color: #0b1120;
+      background-image:
+        linear-gradient(rgba(51, 65, 85, 0.28) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(51, 65, 85, 0.28) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .canvas-grid-light {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 0.7; }
+    #toast-container { pointer-events: none; }
+    @media print {
+      html, body { height: auto !important; overflow: visible !important; background: #fff !important; color: #000 !important; }
+      .no-print { display: none !important; }
+      #print-sheet { display: block !important; position: static !important; width: 100% !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-sky-500/30">
+  <!-- App Shell -->
+  <div id="app-shell" class="no-print flex flex-col h-screen w-screen overflow-hidden">
+    <!-- Top Bar -->
+    <header class="h-12 shrink-0 border-b border-slate-800 dark:border-slate-800 bg-slate-900/95 dark:bg-slate-900/95 light-header flex items-center justify-between px-3 gap-2 z-20">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btn-toggle-sidebar" title="Ẩn/Hiện bảng thông số" class="lg:hidden p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-md shadow-sky-500/20 shrink-0">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L4 20h16L12 3z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h8"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm font-bold tracking-tight leading-none truncate">Khai Triển Tole Pro</h1>
+          <p class="text-[10px] text-slate-400 leading-tight hidden sm:block">Sheet Metal Unfolder • 3D Trục đo • CAD DXF 1:1 • PDF Rập</p>
+        </div>
+      </div>
+
+      <!-- Layout Switcher -->
+      <div class="hidden md:flex items-center bg-slate-800/80 p-0.5 rounded-lg border border-slate-700/60 text-xs">
+        <button data-layout="split" class="layout-btn px-2.5 py-1 rounded-md font-medium transition bg-sky-600 text-white">Chia đôi 3D/2D</button>
+        <button data-layout="3d" class="layout-btn px-2.5 py-1 rounded-md font-medium transition text-slate-300 hover:text-white">Chỉ 3D</button>
+        <button data-layout="2d" class="layout-btn px-2.5 py-1 rounded-md font-medium transition text-slate-300 hover:text-white">Chỉ 2D</button>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-export-dxf" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition" title="Xuất file AutoCAD DXF tỷ lệ 1:1 (mm)">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <span>DXF</span>
+        </button>
+        <button id="btn-export-pdf" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-sm transition" title="Xuất bản vẽ kỹ thuật PDF A4">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span class="hidden sm:inline">PDF</span>
+        </button>
+        <button id="btn-export-tiled" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition" title="Xuất PDF Rập tỷ lệ 1:1 chia nhiều tờ A4 có dấu khớp nối">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
+          <span class="hidden lg:inline">Rập 1:1</span>
+        </button>
+        <button id="btn-print" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="In bản vẽ trực tiếp">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/></svg>
+        </button>
+        <button id="btn-theme" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 transition" title="Đổi giao diện Sáng / Tối">
+          <svg id="icon-sun" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="icon-moon" class="w-4 h-4 hidden text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Body -->
+    <div class="flex flex-1 min-h-0 relative overflow-hidden">
+      <!-- Left Sidebar -->
+      <aside id="sidebar" class="w-80 xl:w-[340px] shrink-0 border-r border-slate-800 bg-slate-900 flex flex-col min-h-0 transition-transform duration-200 absolute lg:static inset-y-0 left-0 z-30 -translate-x-full lg:translate-x-0">
+        <!-- Category Pills -->
+        <div class="p-2.5 border-b border-slate-800 shrink-0">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center justify-between">
+            <span>Thư viện Hình học (14 mẫu)</span>
+            <span id="shape-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400">Nón & Ống</span>
+          </div>
+          <div id="category-tabs" class="flex flex-wrap gap-1"></div>
+        </div>
+
+        <!-- Shape Selector Grid -->
+        <div id="shape-grid" class="p-2.5 border-b border-slate-800 grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto cad-scroll shrink-0"></div>
+
+        <!-- Parameters & Material & Stats -->
+        <div class="flex-1 overflow-y-auto cad-scroll p-3 space-y-4">
+          <!-- Validation Alert -->
+          <div id="validation-box" class="hidden rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-300"></div>
+
+          <!-- Shape Params -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 id="current-shape-title" class="text-xs font-bold uppercase tracking-wider text-sky-400">Thông số kích thước (mm)</h2>
+              <button id="btn-reset-params" class="text-[11px] text-slate-400 hover:text-sky-400 transition">Mặc định</button>
+            </div>
+            <div id="params-form" class="grid grid-cols-2 gap-2"></div>
+            <div id="extra-branches-wrap" class="hidden mt-3 pt-2.5 border-t border-slate-800/80">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Ống nhánh bổ sung</span>
+                <button id="btn-add-branch" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition">+ Thêm ống nối</button>
+              </div>
+              <div id="extra-branches-list" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- Sheet Metal & Material -->
+          <div class="pt-3 border-t border-slate-800/80">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Vật liệu & Gia công tôn</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Vật liệu</label>
+                <select id="mat-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1.5 text-xs focus:outline-none focus:border-sky-500">
+                  <option value="steel">Thép đen (7.85)</option>
+                  <option value="inox304" selected>Inox 304 (7.93)</option>
+                  <option value="inox316">Inox 316 (8.00)</option>
+                  <option value="galv">Tôn kẽm (7.85)</option>
+                  <option value="alu">Nhôm (2.70)</option>
+                  <option value="copper">Đồng đỏ (8.96)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Độ dày tôn t (mm)</label>
+                <input id="mat-thick" type="number" step="0.1" min="0.2" max="30" value="1.5" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1.5 font-mono text-xs focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Tính theo kích thước</label>
+                <select id="dim-mode" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1.5 text-xs focus:outline-none focus:border-sky-500">
+                  <option value="MID" selected>Đường trung hòa</option>
+                  <option value="OD">Kích thước ngoài (OD)</option>
+                  <option value="ID">Kích thước trong (ID)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Mép ghép mí (mm)</label>
+                <input id="seam-allow" type="number" step="1" min="0" max="100" value="0" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1.5 font-mono text-xs focus:outline-none focus:border-sky-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-time Stats -->
+          <div class="pt-3 border-t border-slate-800/80">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Thống kê phôi & Gia công</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-lg bg-slate-800/70 border border-slate-700/60 p-2">
+                <div class="text-[10px] text-slate-400">Khổ phôi bao (W × H)</div>
+                <div id="stat-bbox" class="font-mono text-xs font-semibold text-sky-400 mt-0.5">—</div>
+              </div>
+              <div class="rounded-lg bg-slate-800/70 border border-slate-700/60 p-2">
+                <div class="text-[10px] text-slate-400">Diện tích tôn</div>
+                <div id="stat-area" class="font-mono text-xs font-semibold text-emerald-400 mt-0.5">—</div>
+              </div>
+              <div class="rounded-lg bg-slate-800/70 border border-slate-700/60 p-2">
+                <div class="text-[10px] text-slate-400">Tổng chiều dài cắt</div>
+                <div id="stat-cut" class="font-mono text-xs font-semibold text-amber-400 mt-0.5">—</div>
+              </div>
+              <div class="rounded-lg bg-slate-800/70 border border-slate-700/60 p-2">
+                <div class="text-[10px] text-slate-400">Khối lượng ước tính</div>
+                <div id="stat-weight" class="font-mono text-xs font-semibold text-indigo-400 mt-0.5">—</div>
+              </div>
+            </div>
+            <div id="stat-extra" class="mt-2 rounded-lg bg-slate-800/40 border border-slate-700/50 p-2 text-[11px] text-slate-300 font-mono leading-relaxed"></div>
+          </div>
+
+          <!-- Coordinates Table Toggle -->
+          <div class="pt-2">
+            <button id="btn-show-coords" class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium flex items-center justify-between transition">
+              <span>Bảng tọa độ lấy dấu (X, Y)</span>
+              <span class="text-sky-400 text-[11px]">Xem bảng →</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Mobile sidebar backdrop -->
+      <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/50 z-20 lg:hidden"></div>
+
+      <!-- Viewports Container -->
+      <main id="viewport-container" class="flex-1 flex flex-col md:flex-row min-w-0 min-h-0 bg-slate-950 relative">
+        <!-- Mobile 3D/2D Tab Bar -->
+        <div class="md:hidden flex border-b border-slate-800 bg-slate-900 shrink-0 text-xs">
+          <button data-mobile-tab="3d" class="mobile-tab-btn flex-1 py-2 font-semibold border-b-2 border-sky-500 text-sky-400">Mô hình 3D Trục đo</button>
+          <button data-mobile-tab="2d" class="mobile-tab-btn flex-1 py-2 font-semibold border-b-2 border-transparent text-slate-400">Bản vẽ 2D Khai triển</button>
+        </div>
+
+        <!-- 3D Viewport -->
+        <section id="pane-3d" class="relative flex-1 min-w-0 min-h-0 border-b md:border-b-0 md:border-r border-slate-800 flex flex-col">
+          <div class="px-2.5 py-1.5 border-b border-slate-800/80 bg-slate-900/90 flex items-center justify-between gap-1.5 flex-wrap shrink-0 z-10">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-[10px] font-bold text-sky-400">3D</span>
+              <div class="flex items-center bg-slate-800/90 border border-slate-700/80 rounded-md p-0.5 text-[11px]">
+                <button data-cam="iso" class="cam-btn px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-200 transition">Trục đo</button>
+                <button data-cam="front" class="cam-btn px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300 transition">Đứng</button>
+                <button data-cam="top" class="cam-btn px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300 transition">Bằng</button>
+                <button data-cam="side" class="cam-btn px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300 transition">Cạnh</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1">
+              <button id="btn-3d-wire" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700/80 text-[11px] text-slate-300 hover:text-white transition" title="Bật/tắt chế độ khung dây">Khung dây</button>
+              <button id="btn-3d-edges" class="px-2 py-0.5 rounded-md bg-sky-600/90 border border-sky-500 text-[11px] text-white transition" title="Bật/tắt đường sinh & cạnh">Đường sinh</button>
+              <button id="btn-3d-axes" class="px-2 py-0.5 rounded-md bg-sky-600/90 border border-sky-500 text-[11px] text-white transition" title="Bật/tắt trục tọa độ XYZ">XYZ</button>
+            </div>
+          </div>
+          <div id="branch-gizmo-bar" class="hidden px-2.5 py-1 border-b border-amber-500/30 bg-amber-500/10 flex items-center justify-between gap-2 flex-wrap text-[11px] shrink-0 z-10">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+              <span id="branch-sel-label" class="font-semibold text-amber-300">Đang chọn: Nhánh 1</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button data-bmode="orbit" class="bmode-btn px-2 py-0.5 rounded bg-sky-600 text-white font-medium transition">Xoay 3D</button>
+              <button data-bmode="move" class="bmode-btn px-2 py-0.5 rounded bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 font-medium transition" title="Nắm kéo trên 3D để trượt vị trí X và xoay quanh ống">✋ Kéo vị trí</button>
+              <button data-bmode="rotate" class="bmode-btn px-2 py-0.5 rounded bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 font-medium transition" title="Nắm kéo trên 3D để xoay góc nghiêng và góc quay quanh ống">↻ Xoay góc</button>
+            </div>
+          </div>
+          <div id="three-container" class="flex-1 w-full min-h-0 cursor-grab active:cursor-grabbing relative overflow-hidden"></div>
+          <div class="absolute bottom-2 left-2.5 z-10 text-[10px] text-slate-400 bg-slate-900/70 px-2 py-0.5 rounded pointer-events-none">
+            Kéo trái: Xoay 360° • Giữ chuột giữa / Phải: Di chuyển • Cuộn chuột: Zoom
+          </div>
+        </section>
+
+        <!-- 2D Viewport -->
+        <section id="pane-2d" class="relative flex-1 min-w-0 min-h-0 flex flex-col hidden md:flex">
+          <div class="px-2.5 py-1.5 border-b border-slate-800/80 bg-slate-900/90 flex items-center justify-between gap-1.5 flex-wrap shrink-0 z-10">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-400">2D (mm)</span>
+              <div class="flex items-center gap-2 text-[10px] text-slate-300">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span>Cắt</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 border-t border-dashed border-amber-400 inline-block"></span>Chấn</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-rose-400 inline-block"></span>Lỗ</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1">
+              <button id="btn-2d-nest" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700/80 text-[11px] text-slate-200 hover:text-white transition" title="Bật/tắt xếp khít tối ưu (True-Shape Nesting) cho cả 2D và xuất CAD DXF">Xếp khít</button>
+              <button id="btn-2d-dims" class="px-2 py-0.5 rounded-md bg-sky-600/90 border border-sky-500 text-[11px] text-white transition">Kích thước</button>
+              <button id="btn-2d-grid" class="px-2 py-0.5 rounded-md bg-sky-600/90 border border-sky-500 text-[11px] text-white transition">Lưới</button>
+              <button id="btn-2d-fit" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700/80 text-[11px] text-slate-200 hover:bg-slate-700 transition">Vừa khung</button>
+            </div>
+          </div>
+          <div id="canvas2d-wrap" class="flex-1 w-full min-h-0 canvas-grid-dark relative overflow-hidden cursor-grab active:cursor-grabbing">
+            <canvas id="canvas-2d" class="block w-full h-full"></canvas>
+          </div>
+          <div class="absolute bottom-2 left-2.5 z-10 text-[10px] text-slate-400 bg-slate-900/70 px-2 py-0.5 rounded pointer-events-none flex items-center gap-3">
+            <span>Cuộn: Zoom • Kéo: Pan</span>
+            <span id="cursor-coords" class="font-mono text-sky-400">X: 0.0, Y: 0.0 mm</span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Coordinates Modal -->
+  <div id="coords-modal" class="no-print hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-white">Bảng Tọa Độ Lấy Dấu Khai Triển (mm)</h3>
+          <p class="text-[11px] text-slate-400">Gốc tọa độ (0, 0) tại góc dưới-trái khung bao phôi — dùng đo vẽ thủ công lên tấm tôn</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-copy-csv" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">Copy CSV</button>
+          <button id="btn-close-coords" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition">✕</button>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto cad-scroll p-4">
+        <table class="w-full text-left border-collapse font-mono text-xs">
+          <thead>
+            <tr class="border-b border-slate-700 text-slate-400">
+              <th class="py-1.5 px-2">STT</th>
+              <th class="py-1.5 px-2">Mảnh / Nhóm</th>
+              <th class="py-1.5 px-2">X (mm)</th>
+              <th class="py-1.5 px-2">Y (mm)</th>
+            </tr>
+          </thead>
+          <tbody id="coords-tbody" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tiled 1:1 Template Preview & Paper Optimizer Modal -->
+  <div id="tiled-modal" class="no-print hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h3 class="text-sm font-bold text-white">Xem trước Rập 1:1 &amp; Tối ưu Giấy in A4</h3>
+          <p class="text-[11px] text-slate-400">Xoay phôi hoặc chọn hướng giấy để giảm số tờ A4 — tự động bỏ qua tờ trắng &amp; thêm thước kiểm chuẩn 50 mm</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-tiled-auto" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition" title="Tự động tìm góc xoay và hướng giấy ít tờ nhất">⚡ Tối ưu tự động</button>
+          <button id="btn-tiled-download" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Xuất PDF Rập 1:1</button>
+          <button id="btn-close-tiled" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition">✕</button>
+        </div>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="px-4 py-2 border-b border-slate-800 bg-slate-900/95 flex flex-col gap-2 text-xs">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="flex items-center gap-1.5 cursor-pointer select-none px-2 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-semibold">
+              <input id="tiled-nest" type="checkbox" checked class="accent-emerald-500 rounded" />
+              <span>Xếp khít tối ưu (True-Shape)</span>
+            </label>
+            <div class="flex items-center gap-1">
+              <span class="text-slate-400">Hở mảnh:</span>
+              <select id="tiled-gap" class="rounded bg-slate-800 border border-slate-700 px-1.5 py-1 font-mono text-xs text-slate-100">
+                <option value="3">3mm</option>
+                <option value="6" selected>6mm</option>
+                <option value="10">10mm</option>
+                <option value="15">15mm</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none text-slate-200">
+              <input id="tiled-mark" type="checkbox" checked class="accent-sky-500 rounded" />
+              <span>Đánh dấu mảnh (#1, #2...)</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none text-slate-200">
+              <input id="tiled-skip-blank" type="checkbox" checked class="accent-emerald-500 rounded" />
+              <span>Bỏ tờ trắng</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1">
+              <span class="text-slate-400">Giấy:</span>
+              <select id="tiled-orient" class="rounded bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-slate-100">
+                <option value="portrait">A4 Dọc (210×297)</option>
+                <option value="landscape">A4 Ngang (297×210)</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-slate-400">Lề:</span>
+              <select id="tiled-margin" class="rounded bg-slate-800 border border-slate-700 px-1.5 py-1 font-mono text-xs text-slate-100">
+                <option value="10">10mm</option>
+                <option value="15" selected>15mm</option>
+                <option value="20">20mm</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-slate-800/70">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-slate-400 font-medium">Xoay tổng thể:</span>
+            <input id="tiled-angle-range" type="range" min="0" max="359" step="1" value="0" class="w-28 accent-sky-500 cursor-pointer" />
+            <input id="tiled-angle-num" type="number" min="0" max="359" step="1" value="0" class="w-14 rounded bg-slate-800 border border-slate-700 px-1.5 py-0.5 font-mono text-xs text-slate-100 text-center" />
+            <div class="flex items-center gap-1">
+              <button data-trot="0" class="trot-btn px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-mono">0°</button>
+              <button data-trot="45" class="trot-btn px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-mono">45°</button>
+              <button data-trot="90" class="trot-btn px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-mono">90°</button>
+              <button data-trot="135" class="trot-btn px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-mono">135°</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] text-slate-400">Tiền tố nhãn:</span>
+            <input id="tiled-prefix" type="text" value="#" maxlength="8" class="w-14 rounded bg-slate-800 border border-slate-700 px-1.5 py-0.5 font-mono text-xs text-sky-300 text-center" title="Tiền tố đánh dấu in lên từng mảnh (VD: #, M, P...)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Strip -->
+      <div class="px-4 py-1.5 border-b border-slate-800 bg-slate-950/70 flex items-center justify-between gap-2 flex-wrap text-[11px] font-mono">
+        <div id="tiled-summary" class="text-sky-400 font-semibold">—</div>
+        <div class="flex items-center gap-3 text-slate-400">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-white border border-slate-400 inline-block"></span>Tờ cần in</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-slate-700 border border-slate-600 inline-block"></span>Tờ trống (bỏ qua)</span>
+        </div>
+      </div>
+
+      <!-- Preview Canvas -->
+      <div id="tiled-canvas-wrap" class="flex-1 min-h-[340px] bg-slate-950 relative overflow-hidden flex items-center justify-center p-3">
+        <canvas id="tiled-preview-canvas" class="block w-full h-full"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print Preview Modal (ensures reliable printing even in sandboxed frames) -->
+  <div id="print-modal" class="no-print hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h3 class="text-sm font-bold text-white">Xem trước Bản in (Khổ A4 Ngang)</h3>
+          <p class="text-[11px] text-slate-400">Bấm "In ngay" để mở hộp thoại máy in, hoặc tải PDF/PNG nếu trình duyệt chặn cửa sổ in</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-do-print" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">In ngay (Ctrl+P)</button>
+          <button id="btn-print-as-pdf" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">Tải PDF để in</button>
+          <button id="btn-print-as-png" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Tải ảnh PNG</button>
+          <button id="btn-close-print" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition">✕</button>
+        </div>
+      </div>
+      <div class="flex-1 overflow-auto cad-scroll p-4 bg-slate-950 flex justify-center">
+        <div id="print-preview-card" class="bg-white text-black p-5 rounded shadow-xl w-full max-w-[820px]">
+          <div class="border-2 border-slate-900 p-4">
+            <div class="flex justify-between items-start border-b-2 border-slate-900 pb-2.5 mb-3">
+              <div>
+                <h2 id="prev-title" class="text-lg font-bold uppercase text-slate-900">BẢN VẼ KHAI TRIỂN TOLE</h2>
+                <p class="text-[11px] text-slate-600">Khai Triển Tole Pro • Đơn vị: mm</p>
+              </div>
+              <div class="text-right text-xs font-mono text-slate-800">
+                <div id="prev-date"></div>
+                <div id="prev-mat"></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+              <div class="border border-slate-300 p-2">
+                <div class="text-[11px] font-bold uppercase mb-1 text-slate-700">Hình chiếu 3D Trục đo</div>
+                <img id="prev-img-3d" class="w-full h-52 object-contain bg-slate-50" alt="3D Preview" />
+              </div>
+              <div class="sm:col-span-2 border border-slate-300 p-2">
+                <div class="text-[11px] font-bold uppercase mb-1 text-slate-700">Bản vẽ 2D Khai triển phẳng</div>
+                <img id="prev-img-2d" class="w-full h-52 object-contain bg-white" alt="2D Preview" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono text-slate-800">
+              <div class="border border-slate-300 p-2">
+                <div class="font-bold uppercase mb-1 font-sans text-slate-900">Thông số đầu vào</div>
+                <div id="prev-params"></div>
+              </div>
+              <div class="border border-slate-300 p-2">
+                <div class="font-bold uppercase mb-1 font-sans text-slate-900">Thống kê phôi & Gia công</div>
+                <div id="prev-stats"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print Sheet (visible only in @media print) -->
+  <div id="print-sheet" class="hidden p-6 bg-white text-black">
+    <div class="border-2 border-black p-4">
+      <div class="flex justify-between items-start border-b-2 border-black pb-3 mb-4">
+        <div>
+          <h1 id="print-title" class="text-xl font-bold uppercase">BẢN VẼ KHAI TRIỂN TOLE</h1>
+          <p class="text-xs text-gray-600 mt-0.5">Khai Triển Tole Pro • Đơn vị: mm • Hệ quy chiếu 1:1</p>
+        </div>
+        <div class="text-right text-xs font-mono">
+          <div id="print-date"></div>
+          <div id="print-mat"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-4 mb-4">
+        <div class="col-span-1 border border-gray-400 p-2">
+          <div class="text-xs font-bold uppercase mb-1">Hình chiếu 3D Trục đo</div>
+          <img id="print-img-3d" class="w-full h-48 object-contain bg-gray-50" alt="3D View" />
+        </div>
+        <div class="col-span-2 border border-gray-400 p-2">
+          <div class="text-xs font-bold uppercase mb-1">Bản vẽ 2D Khai triển phẳng</div>
+          <img id="print-img-2d" class="w-full h-48 object-contain bg-white" alt="2D Flat Pattern" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-4 text-xs font-mono">
+        <div class="border border-gray-400 p-2">
+          <div class="font-bold uppercase mb-1 font-sans">Thông số đầu vào</div>
+          <div id="print-params"></div>
+        </div>
+        <div class="border border-gray-400 p-2">
+          <div class="font-bold uppercase mb-1 font-sans">Thống kê phôi & Gia công</div>
+          <div id="print-stats"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // 1. CONSTANTS, MATERIALS & SHAPE CATALOG (14 SHAPES, 5 CATEGORIES)
+    // =========================================================================
+    const MATERIALS = {
+      steel:   { name: 'Thép đen (SS400)', density: 7.85 },
+      inox304: { name: 'Inox 304', density: 7.93 },
+      inox316: { name: 'Inox 316', density: 8.00 },
+      galv:    { name: 'Tôn mạ kẽm', density: 7.85 },
+      alu:     { name: 'Nhôm tấm', density: 2.70 },
+      copper:  { name: 'Đồng đỏ', density: 8.96 }
+    };
+
+    const CATEGORIES = [
+      { id: 'cones',  label: 'Nón & Ống' },
+      { id: 'hopper', label: 'Phễu & Chóp' },
+      { id: 'trans',  label: 'Chuyển tiết diện' },
+      { id: 'elbow',  label: 'Co & Chạc nhánh' },
+      { id: 'spec',   label: 'Đặc thù CN' }
+    ];
+
+    const SHAPES = [
+      // --- Category 1: Cones & Cylinders ---
+      {
+        id: 'cone_concentric', cat: 'cones', name: 'Nón cụt đồng tâm (1-2 tầng)', short: 'Nón đồng tâm',
+        icon: '<path d="M7 5h10l3 14H4L7 5z" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="5" rx="5" ry="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+        params: [
+          { k: 'D', label: 'ĐK đầu dưới D1', def: 400, min: 10, max: 10000 },
+          { k: 'd', label: 'ĐK đầu trên D2', def: 180, min: 0, max: 10000 },
+          { k: 'Dmid', label: 'ĐK giữa (0=tỷ lệ)', def: 0, min: 0, max: 10000 },
+          { k: 'H', label: 'Chiều cao H', def: 300, min: 10, max: 10000 },
+          { k: 'angle', label: 'Góc mở (°)', def: 360, min: 15, max: 360 }
+        ]
+      },
+      {
+        id: 'cone_eccentric', cat: 'cones', name: 'Nón cụt lệch tâm', short: 'Nón lệch tâm',
+        icon: '<path d="M10 5h8l2 14H4L10 5z" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="14" cy="5" rx="4" ry="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+        params: [
+          { k: 'D', label: 'ĐK đầu dưới D1', def: 400, min: 20, max: 10000 },
+          { k: 'd', label: 'ĐK đầu trên D2', def: 180, min: 10, max: 10000 },
+          { k: 'H', label: 'Chiều cao H', def: 300, min: 20, max: 10000 },
+          { k: 'e', label: 'Độ lệch tâm e', def: 80, min: 0, max: 5000 },
+          { k: 'segs', label: 'Số đường chia', def: 24, min: 8, max: 72, step: 2 }
+        ]
+      },
+      {
+        id: 'cylinder_oblique', cat: 'cones', name: 'Ống trụ / Ống thu cắt xiên', short: 'Trụ cắt xiên',
+        icon: '<path d="M6 8l12-4v15H6V8z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 19h12" stroke="currentColor" stroke-width="1.5"/>',
+        params: [
+          { k: 'D', label: 'ĐK đầu dưới D1', def: 250, min: 20, max: 5000 },
+          { k: 'D2', label: 'ĐK đầu trên (0=D1)', def: 0, min: 0, max: 5000 },
+          { k: 'Dmid', label: 'ĐK giữa (0=tỷ lệ)', def: 0, min: 0, max: 5000 },
+          { k: 'H', label: 'Chiều cao tâm H', def: 350, min: 30, max: 10000 },
+          { k: 'a1', label: 'Góc cắt trên (°)', def: 30, min: 0, max: 65 },
+          { k: 'a2', label: 'Góc cắt dưới (°)', def: 0, min: 0, max: 65 },
+          { k: 'segs', label: 'Số đường chia', def: 36, min: 12, max: 72, step: 4 }
+        ]
+      },
+
+      // --- Category 2: Hoppers & Pyramids ---
+      {
+        id: 'pyramid_rect', cat: 'hopper', name: 'Chóp cụt chữ nhật / Phễu', short: 'Phễu chữ nhật',
+        icon: '<path d="M7 6h10l4 13H3L7 6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 6l2 13M17 6l-2 13" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>',
+        params: [
+          { k: 'A', label: 'Đáy dưới dài A', def: 500, min: 20, max: 10000 },
+          { k: 'B', label: 'Đáy dưới rộng B', def: 400, min: 20, max: 10000 },
+          { k: 'a', label: 'Đáy trên dài a', def: 220, min: 10, max: 10000 },
+          { k: 'b', label: 'Đáy trên rộng b', def: 180, min: 10, max: 10000 },
+          { k: 'H', label: 'Chiều cao H', def: 320, min: 20, max: 10000 },
+          { k: 'ex', label: 'Lệch tâm X', def: 0, min: -2000, max: 2000 },
+          { k: 'ey', label: 'Lệch tâm Y', def: 0, min: -2000, max: 2000 }
+        ]
+      },
+      {
+        id: 'pyramid_poly', cat: 'hopper', name: 'Chóp cụt đa giác đều', short: 'Chóp đa giác',
+        icon: '<polygon points="12,3 19,7 19,17 12,21 5,17 5,7" fill="none" stroke="currentColor" stroke-width="1.6"/><polygon points="12,7 15.5,9 15.5,15 12,17 8.5,15 8.5,9" fill="none" stroke="currentColor" stroke-width="1.3"/>',
+        params: [
+          { k: 'N', label: 'Số cạnh N', def: 6, min: 3, max: 16, step: 1 },
+          { k: 'D', label: 'ĐK ngoại tiếp lớn', def: 450, min: 20, max: 10000 },
+          { k: 'd', label: 'ĐK ngoại tiếp nhỏ', def: 200, min: 10, max: 10000 },
+          { k: 'H', label: 'Chiều cao H', def: 300, min: 20, max: 10000 }
+        ]
+      },
+
+      // --- Category 3: Transitions ---
+      {
+        id: 'square_to_round', cat: 'trans', name: 'Ống chuyển Vuông - Tròn', short: 'Vuông → Tròn',
+        icon: '<ellipse cx="12" cy="5.5" rx="4.5" ry="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 5.5L3 19h18L16.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.3L3 19M12 7.3L21 19" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/>',
+        params: [
+          { k: 'A', label: 'Đáy vuông dài A', def: 500, min: 30, max: 10000 },
+          { k: 'B', label: 'Đáy vuông rộng B', def: 400, min: 30, max: 10000 },
+          { k: 'D', label: 'Miệng tròn D', def: 260, min: 20, max: 10000 },
+          { k: 'H', label: 'Chiều cao H', def: 320, min: 20, max: 10000 },
+          { k: 'ex', label: 'Lệch tâm X', def: 0, min: -2000, max: 2000 },
+          { k: 'ey', label: 'Lệch tâm Y', def: 0, min: -2000, max: 2000 },
+          { k: 'segs', label: 'Chia mỗi góc', def: 6, min: 3, max: 16, step: 1 }
+        ]
+      },
+      {
+        id: 'rect_to_oval', cat: 'trans', name: 'Chuyển Chữ nhật - Ô-van', short: 'CN → Ô-van',
+        icon: '<rect x="6" y="4" width="12" height="3.5" rx="1.75" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 6L3 19h18L18 6" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+        params: [
+          { k: 'A', label: 'Đáy CN dài A', def: 520, min: 40, max: 10000 },
+          { k: 'B', label: 'Đáy CN rộng B', def: 360, min: 40, max: 10000 },
+          { k: 'L', label: 'Ô-van dài L', def: 360, min: 40, max: 10000 },
+          { k: 'W', label: 'Ô-van rộng W', def: 180, min: 20, max: 10000 },
+          { k: 'H', label: 'Chiều cao H', def: 300, min: 20, max: 10000 },
+          { k: 'segs', label: 'Chia mỗi góc', def: 6, min: 3, max: 14, step: 1 }
+        ]
+      },
+
+      // --- Category 4: Elbows & Branches ---
+      {
+        id: 'elbow_round', cat: 'elbow', name: 'Co ống tròn (2 đầu độc lập)', short: 'Co tròn đốt',
+        icon: '<path d="M5 19v-5a9 9 0 019-9h5v6h-5a3 3 0 00-3 3v5H5z" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+        params: [
+          { k: 'D', label: 'ĐK đầu 1 (D1)', def: 250, min: 20, max: 5000 },
+          { k: 'D2', label: 'ĐK đầu 2 (0=D1)', def: 0, min: 0, max: 5000 },
+          { k: 'Dmid', label: 'ĐK giữa (0=tỷ lệ)', def: 0, min: 0, max: 5000 },
+          { k: 'R', label: 'Bán kính tâm R', def: 350, min: 30, max: 10000 },
+          { k: 'angle', label: 'Góc uốn (°)', def: 90, min: 15, max: 180 },
+          { k: 'n', label: 'Số đốt n', def: 4, min: 2, max: 10, step: 1 },
+          { k: 'segs', label: 'Số đường chia', def: 32, min: 12, max: 64, step: 4 }
+        ]
+      },
+      {
+        id: 'elbow_rect', cat: 'elbow', name: 'Co ống gió CN (2 đầu độc lập)', short: 'Co ống gió CN',
+        icon: '<path d="M4 20v-7a9 9 0 019-9h7v7h-7a2 2 0 00-2 2v7H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 13h7M13 4v7" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>',
+        params: [
+          { k: 'A', label: 'Rộng đầu 1 (A1)', def: 400, min: 20, max: 5000 },
+          { k: 'B', label: 'Cao đầu 1 (B1)', def: 250, min: 20, max: 5000 },
+          { k: 'A2', label: 'Rộng đầu 2 (0=A1)', def: 0, min: 0, max: 5000 },
+          { k: 'B2', label: 'Cao đầu 2 (0=B1)', def: 0, min: 0, max: 5000 },
+          { k: 'Amid', label: 'Rộng giữa (0=tỷ lệ)', def: 0, min: 0, max: 5000 },
+          { k: 'Bmid', label: 'Cao giữa (0=tỷ lệ)', def: 0, min: 0, max: 5000 },
+          { k: 'R', label: 'Bán kính trong R', def: 200, min: 10, max: 10000 },
+          { k: 'angle', label: 'Góc uốn (°)', def: 90, min: 15, max: 180 }
+        ]
+      },
+      {
+        id: 'pipe_tee', cat: 'elbow', name: 'Chạc T / Y & Ống góp nhiều nhánh', short: 'Chạc T / Y',
+        icon: '<path d="M3 13h18v6H3v-6zM9 13V4h6v9" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+        params: [
+          { k: 'D1', label: 'ĐK ống chính D1', def: 300, min: 30, max: 5000 },
+          { k: 'Lmain', label: 'Dài ống chính L', def: 700, min: 100, max: 12000 },
+          { k: 'D2', label: 'ĐK nhánh 1 (D2)', def: 180, min: 20, max: 5000 },
+          { k: 'theta', label: 'Góc nhánh 1 (°)', def: 60, min: 30, max: 150 },
+          { k: 'Lb', label: 'Dài nhánh 1 (Lb)', def: 240, min: 40, max: 5000 },
+          { k: 'pos1', label: 'Vị trí X nhánh 1', def: 0, min: -5000, max: 5000 },
+          { k: 'rot1', label: 'Xoay quanh ống (°)', def: 0, min: 0, max: 359 },
+          { k: 'segs', label: 'Số đường chia', def: 36, min: 16, max: 72, step: 4 }
+        ]
+      },
+
+      // --- Category 5: Industrial Specials ---
+      {
+        id: 'auger_flight', cat: 'spec', name: 'Cánh vít tải / Xoắn lò xo', short: 'Cánh vít xoắn',
+        icon: '<path d="M12 3v18M6 6c0 2 12 2 12 4s-12 2-12 4 12 2 12 4" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+        params: [
+          { k: 'D', label: 'ĐK ngoài cánh D', def: 300, min: 40, max: 5000 },
+          { k: 'd', label: 'ĐK trục trong d', def: 90, min: 10, max: 4000 },
+          { k: 'P', label: 'Bước vít P', def: 250, min: 20, max: 5000 },
+          { k: 'turns', label: 'Số vòng 3D', def: 2, min: 1, max: 5, step: 1 }
+        ]
+      },
+      {
+        id: 'gutter_profile', cat: 'spec', name: 'Máng xối (2 đầu độc lập)', short: 'Máng xối',
+        icon: '<path d="M3 7h3l2 10h8l2-10h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+        params: [
+          { k: 'Wbot', label: 'Đáy đầu 1', def: 160, min: 30, max: 2000 },
+          { k: 'Wtop', label: 'Miệng đầu 1', def: 240, min: 30, max: 2000 },
+          { k: 'H', label: 'Cao đầu 1', def: 130, min: 20, max: 1000 },
+          { k: 'Wbot2', label: 'Đáy đầu 2 (0=Đ1)', def: 0, min: 0, max: 2000 },
+          { k: 'Wtop2', label: 'Miệng đầu 2 (0=Đ1)', def: 0, min: 0, max: 2000 },
+          { k: 'H2', label: 'Cao đầu 2 (0=Đ1)', def: 0, min: 0, max: 1000 },
+          { k: 'Hmid', label: 'Cao giữa (0=tỷ lệ)', def: 0, min: 0, max: 1000 },
+          { k: 'lip', label: 'Mép bẻ trên', def: 20, min: 0, max: 100 },
+          { k: 'L', label: 'Chiều dài L', def: 1000, min: 100, max: 6000 },
+          { k: 'miter', label: 'Góc cắt vát (°)', def: 45, min: 0, max: 60 }
+        ]
+      },
+      {
+        id: 'fan_volute', cat: 'spec', name: 'Vỏ quạt ly tâm (Ốc sên)', short: 'Vỏ quạt ly tâm',
+        icon: '<path d="M12 12a3 3 0 100-6 6 6 0 00-6 6 8 8 0 008 8h6v-6h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+        params: [
+          { k: 'R0', label: 'BK lưỡi gà R0', def: 150, min: 40, max: 3000 },
+          { k: 'Kexp', label: 'Độ mở xoắn ốc', def: 180, min: 30, max: 3000 },
+          { k: 'W', label: 'Bề rộng vỏ W', def: 200, min: 30, max: 3000 },
+          { k: 'Din', label: 'ĐK miệng hút', def: 220, min: 30, max: 3000 },
+          { k: 'Lout', label: 'Dài họng thổi', def: 160, min: 30, max: 2000 }
+        ]
+      },
+      {
+        id: 'dome_gore', cat: 'spec', name: 'Chỏm cầu / Nắp bồn ghép múi', short: 'Chỏm cầu múi',
+        icon: '<path d="M3 18a9 9 0 0118 0H3z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 9v9M8 10.5c1 2.5 1 5 1 7.5M16 10.5c-1 2.5-1 5-1 7.5" stroke="currentColor" stroke-width="1.2"/>',
+        params: [
+          { k: 'D', label: 'ĐK bồn cầu D', def: 1200, min: 100, max: 20000 },
+          { k: 'N', label: 'Số múi ghép N', def: 12, min: 4, max: 36, step: 1 },
+          { k: 'phiMax', label: 'Góc mở chỏm (°)', def: 90, min: 25, max: 90 },
+          { k: 'dCap', label: 'ĐK nắp đỉnh', def: 240, min: 0, max: 5000 }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      activeCat: 'cones',
+      shapeId: 'cone_concentric',
+      params: {},
+      material: 'inox304',
+      thickness: 1.5,
+      dimMode: 'MID',
+      seam: 0,
+      layout: 'split',
+      mobileTab: '3d',
+      dark: true,
+      showWireframe: false,
+      showEdges: true,
+      showAxes: true,
+      showDims: true,
+      showGrid: true,
+      nest2D: false,
+      extraBranches: [], // [{ D, theta, Lb, posX, rot, parentIdx }]
+      selectedBranchIdx: 0, // 0 = Nhánh 1, 1 = Nhánh 2...
+      branchDragMode: 'orbit', // 'orbit' | 'move' | 'rotate'
+      result: null // { parts2D, meshes3D, stats, extraInfo, coordsTable, error }
+    };
+
+    // Init default params for all shapes
+    SHAPES.forEach(s => {
+      state.params[s.id] = {};
+      s.params.forEach(p => { state.params[s.id][p.k] = p.def; });
+    });
+
+    // =========================================================================
+    // 3. MATH & TRIANGULATION UTILITIES
+    // =========================================================================
+    const DEG = Math.PI / 180;
+    const RAD = 180 / Math.PI;
+    const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+    // Find 2D point P at distance r1 from A and r2 from B.
+    // side = +1 (left of A->B) or -1 (right of A->B)
+    function triangulate2D(A, r1, B, r2, side = 1) {
+      const dx = B[0] - A[0], dy = B[1] - A[1];
+      const d = Math.hypot(dx, dy);
+      if (d < 1e-9) return [A[0] + r1, A[1]];
+      let a = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
+      let h2 = r1 * r1 - a * a;
+      if (h2 < 0) h2 = 0;
+      const h = Math.sqrt(h2);
+      const xm = A[0] + a * dx / d;
+      const ym = A[1] + a * dy / d;
+      const rx = -dy * (h / d) * side;
+      const ry =  dx * (h / d) * side;
+      return [xm + rx, ym + ry];
+    }
+
+    function polyArea(pts) {
+      let a = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const j = (i + 1) % pts.length;
+        a += pts[i][0] * pts[j][1] - pts[j][0] * pts[i][1];
+      }
+      return Math.abs(a) * 0.5;
+    }
+
+    function polyPerimeter(pts, closed = true) {
+      let p = 0;
+      const n = closed ? pts.length : pts.length - 1;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % pts.length;
+        p += dist2(pts[i], pts[j]);
+      }
+      return p;
+    }
+
+    // Interpolate value along u in [0,1] from v1 to v2, with optional middle override (0 = proportional)
+    function interpEndMid(v1, v2Raw, vMidRaw, u) {
+      const v2 = (v2Raw && v2Raw > 0) ? v2Raw : v1;
+      if (!vMidRaw || vMidRaw <= 0) return v1 + (v2 - v1) * u;
+      return u <= 0.5
+        ? v1 + (vMidRaw - v1) * (u * 2)
+        : vMidRaw + (v2 - vMidRaw) * ((u - 0.5) * 2);
+    }
+
+    // Exact 3D-to-2D triangulation unfolder for a strip between two 3D polylines B[0..N] and T[0..N]
+    function unfoldQuadStrip(B, T, addEveryNBends = 0) {
+      const n = B.length - 1;
+      const b2 = [[0, 0]];
+      const t2 = [[0, dist3(B[0], T[0])]];
+      const bends = [];
+      for (let i = 0; i < n; i++) {
+        const lb = dist3(B[i], B[i+1]);
+        const ldiag = dist3(T[i], B[i+1]);
+        const lt = dist3(T[i], T[i+1]);
+        const lside = dist3(B[i+1], T[i+1]);
+        const bn = triangulate2D(b2[i], lb, t2[i], ldiag, -1);
+        const tn = triangulate2D(t2[i], lt, bn, lside, 1);
+        b2.push(bn);
+        t2.push(tn);
+        if (addEveryNBends > 0 && i < n - 1 && (i + 1) % addEveryNBends === 0) {
+          bends.push({ pts: [bn, tn] });
+        }
+      }
+      return { cut: [...b2, ...t2.slice().reverse()], b2, t2, bends };
+    }
+
+    // Offset diameter by thickness according to OD / ID / MID
+    function adjDia(val, t, mode) {
+      if (val <= 0) return 0;
+      if (mode === 'OD') return Math.max(1, val - t);
+      if (mode === 'ID') return val + t;
+      return val;
+    }
+
+    // Compute dihedral bend angle (degrees) between two triangles sharing an edge
+    function dihedralBendDeg(n1, n2) {
+      const dot = Math.max(-1, Math.min(1, n1[0]*n2[0] + n1[1]*n2[1] + n1[2]*n2[2]));
+      return Math.acos(dot) * RAD;
+    }
+
+    function triNormal(a, b, c) {
+      const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+      const vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+      const nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+      const l = Math.hypot(nx, ny, nz) || 1;
+      return [nx/l, ny/l, nz/l];
+    }
+
+    // Translate a 2D part so its bounding box starts at (tx, ty)
+    function normalizePart(part) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      const scan = pts => pts.forEach(p => {
+        if (p[0] < minX) minX = p[0];
+        if (p[1] < minY) minY = p[1];
+        if (p[0] > maxX) maxX = p[0];
+        if (p[1] > maxY) maxY = p[1];
+      });
+      part.cuts.forEach(scan);
+      (part.holes || []).forEach(scan);
+      if (!isFinite(minX)) return { w: 0, h: 0 };
+      const shift = pts => pts.map(p => [p[0] - minX, p[1] - minY]);
+      part.cuts = part.cuts.map(shift);
+      if (part.bends) part.bends = part.bends.map(b => ({ ...b, pts: shift(b.pts) }));
+      if (part.holes) part.holes = part.holes.map(shift);
+      if (part.labels) part.labels = part.labels.map(lb => ({ ...lb, x: lb.x - minX, y: lb.y - minY }));
+      if (part.arcs) part.arcs = part.arcs.map(ac => ({ ...ac, cx: ac.cx - minX, cy: ac.cy - minY }));
+      part.w = maxX - minX;
+      part.h = maxY - minY;
+      return { w: part.w, h: part.h };
+    }
+
+    function translatePart(part, dx, dy) {
+      const mv = pts => pts.map(p => [p[0] + dx, p[1] + dy]);
+      part.cuts = part.cuts.map(mv);
+      if (part.bends) part.bends = part.bends.map(b => ({ ...b, pts: mv(b.pts) }));
+      if (part.holes) part.holes = part.holes.map(mv);
+      if (part.labels) part.labels = part.labels.map(lb => ({ ...lb, x: lb.x + dx, y: lb.y + dy }));
+      if (part.arcs) part.arcs = part.arcs.map(ac => ({ ...ac, cx: ac.cx + dx, cy: ac.cy + dy }));
+    }
+
+    // Helper: create a solid 3D thickened shell (outer + inner + cut boundary rims)
+    function buildMeshData(quads, tris = [], color = 0x38bdf8, overrideThick = null) {
+      const t = Math.max(0.2, overrideThick !== null ? overrideThick : (Number(state.thickness) || 1.5));
+      const halfT = t * 0.5;
+      const allTris = [];
+      const edgePairs = [];
+
+      const addEdge = (a, b) => {
+        edgePairs.push(a[0], a[2], -a[1], b[0], b[2], -b[1]);
+      };
+
+      quads.forEach(([a, b, c, d]) => {
+        allTris.push([a, b, c], [a, c, d]);
+        addEdge(a, b); addEdge(b, c); addEdge(c, d); addEdge(d, a);
+      });
+      tris.forEach(([a, b, c]) => {
+        allTris.push([a, b, c]);
+        addEdge(a, b); addEdge(b, c); addEdge(c, a);
+      });
+
+      // Weld vertices (0.05 mm tolerance) to compute smooth offset normals & detect boundary edges
+      const vertMap = new Map();
+      const verts = [];
+      const norms = [];
+      const getVid = (pt) => {
+        const key = `${Math.round(pt[0]*20)},${Math.round(pt[1]*20)},${Math.round(pt[2]*20)}`;
+        let id = vertMap.get(key);
+        if (id === undefined) {
+          id = verts.length;
+          vertMap.set(key, id);
+          verts.push([pt[0], pt[1], pt[2]]);
+          norms.push([0, 0, 0]);
+        }
+        return id;
+      };
+
+      const indexedTris = [];
+      const directedEdges = new Map(); // "u,v" -> count
+
+      allTris.forEach(([a, b, c]) => {
+        const ia = getVid(a), ib = getVid(b), ic = getVid(c);
+        if (ia === ib || ib === ic || ic === ia) return;
+        const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+        const vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+        const nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+        const len = Math.hypot(nx, ny, nz);
+        if (len < 1e-8) return;
+        // Accumulate area-weighted normal
+        [ia, ib, ic].forEach(idx => {
+          norms[idx][0] += nx;
+          norms[idx][1] += ny;
+          norms[idx][2] += nz;
+        });
+        indexedTris.push([ia, ib, ic]);
+        [[ia, ib], [ib, ic], [ic, ia]].forEach(([u, v]) => {
+          const k = `${u},${v}`;
+          directedEdges.set(k, (directedEdges.get(k) || 0) + 1);
+        });
+      });
+
+      const outVerts = [];
+      const inVerts = [];
+      for (let i = 0; i < verts.length; i++) {
+        const n = norms[i];
+        const nl = Math.hypot(n[0], n[1], n[2]) || 1;
+        const nx = n[0] / nl, ny = n[1] / nl, nz = n[2] / nl;
+        const v = verts[i];
+        outVerts.push([v[0] + nx * halfT, v[1] + ny * halfT, v[2] + nz * halfT]);
+        inVerts.push( [v[0] - nx * halfT, v[1] - ny * halfT, v[2] - nz * halfT]);
+      }
+
+      const positions = [];
+      const rimPositions = [];
+      const pushTri = (arr, a, b, c) => {
+        arr.push(a[0], a[2], -a[1], b[0], b[2], -b[1], c[0], c[2], -c[1]);
+      };
+
+      // Outer and inner skins
+      indexedTris.forEach(([ia, ib, ic]) => {
+        pushTri(positions, outVerts[ia], outVerts[ib], outVerts[ic]);
+        pushTri(positions, inVerts[ia],  inVerts[ic],  inVerts[ib]);
+      });
+
+      // Side walls (rim thickness) along open boundary edges
+      directedEdges.forEach((cnt, key) => {
+        const [u, v] = key.split(',').map(Number);
+        const revKey = `${v},${u}`;
+        if (!directedEdges.has(revKey)) {
+          const uo = outVerts[u], vo = outVerts[v];
+          const ui = inVerts[u],  vi = inVerts[v];
+          pushTri(rimPositions, uo, ui, vi);
+          pushTri(rimPositions, uo, vi, vo);
+        }
+      });
+
+      return { positions, rimPositions, edgePairs, color };
+    }
+
+    // =========================================================================
+    // 3.5 TRUE-SHAPE NESTING ENGINE (2D RASTER OCCUPANCY + INTERIOR LABELING)
+    // =========================================================================
+    function pointInPoly(x, y, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i][0], yi = poly[i][1];
+        const xj = poly[j][0], yj = poly[j][1];
+        const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function cloneAndRotatePart(part, deg) {
+      const rad = deg * DEG;
+      const c = Math.cos(rad), sn = Math.sin(rad);
+      const rot = pt => [pt[0]*c - pt[1]*sn, pt[0]*sn + pt[1]*c];
+      const np = {
+        name: part.name,
+        markId: part.markId || '',
+        cuts: part.cuts.map(p => p.map(rot)),
+        holes: (part.holes || []).map(p => p.map(rot)),
+        bends: (part.bends || []).map(b => ({ ...b, pts: b.pts.map(rot) })),
+        labels: (part.labels || []).map(lb => {
+          const r = rot([lb.x, lb.y]);
+          return { ...lb, x: r[0], y: r[1] };
+        })
+      };
+      normalizePart(np);
+      return np;
+    }
+
+    // Rasterize a normalized part into an occupancy mask (with dilation for gap) and compute best interior point for marking!
+    function buildPartMask(part, cell, gapMm) {
+      const padCells = Math.max(1, Math.ceil((gapMm * 0.5) / cell));
+      const gw = Math.max(1, Math.ceil(part.w / cell)) + padCells * 2;
+      const gh = Math.max(1, Math.ceil(part.h / cell)) + padCells * 2;
+      const core = new Uint8Array(gw * gh);
+      const cutPoly = part.cuts[0] || [];
+
+      for (let gy = 0; gy < gh; gy++) {
+        const wy = (gy - padCells + 0.5) * cell;
+        for (let gx = 0; gx < gw; gx++) {
+          const wx = (gx - padCells + 0.5) * cell;
+          if (pointInPoly(wx, wy, cutPoly)) {
+            core[gy * gw + gx] = 1;
+          }
+        }
+      }
+
+      // Also mark polygon edges so very thin arcs/strips never vanish between grid samples
+      const markEdge = (p1, p2) => {
+        const steps = Math.max(1, Math.ceil(dist2(p1, p2) / (cell * 0.5)));
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const gx = Math.floor((p1[0] + (p2[0]-p1[0])*t) / cell) + padCells;
+          const gy = Math.floor((p1[1] + (p2[1]-p1[1])*t) / cell) + padCells;
+          if (gx >= 0 && gx < gw && gy >= 0 && gy < gh) core[gy * gw + gx] = 1;
+        }
+      };
+      for (let i = 0; i < cutPoly.length; i++) markEdge(cutPoly[i], cutPoly[(i+1)%cutPoly.length]);
+
+      // Find best interior point (largest distance from boundary) so part marking ALWAYS sits inside thin curved strips
+      let bestX = part.w / 2, bestY = part.h / 2, bestScore = -1;
+      const distGrid = new Uint16Array(gw * gh);
+      for (let gy = 1; gy < gh - 1; gy++) {
+        for (let gx = 1; gx < gw - 1; gx++) {
+          const idx = gy * gw + gx;
+          if (core[idx]) {
+            const v = Math.min(distGrid[idx - 1], distGrid[idx - gw]) + 1;
+            distGrid[idx] = v;
+          }
+        }
+      }
+      for (let gy = gh - 2; gy >= 1; gy--) {
+        for (let gx = gw - 2; gx >= 1; gx--) {
+          const idx = gy * gw + gx;
+          if (core[idx]) {
+            const v = Math.min(distGrid[idx], Math.min(distGrid[idx + 1], distGrid[idx + gw]) + 1);
+            distGrid[idx] = v;
+            if (v > bestScore) {
+              bestScore = v;
+              bestX = (gx - padCells + 0.5) * cell;
+              bestY = (gy - padCells + 0.5) * cell;
+            }
+          }
+        }
+      }
+      // Fallback if extremely thin: pick any core pixel near middle of polygon
+      if (bestScore <= 0 && cutPoly.length > 0) {
+        const midPt = cutPoly[Math.floor(cutPoly.length / 4)];
+        bestX = midPt[0]; bestY = midPt[1];
+      }
+
+      // Dilate core by padCells for clearance gap
+      const dilated = new Uint8Array(gw * gh);
+      const occOffsets = [];
+      for (let gy = 0; gy < gh; gy++) {
+        for (let gx = 0; gx < gw; gx++) {
+          if (!core[gy * gw + gx]) continue;
+          const y0 = Math.max(0, gy - padCells), y1 = Math.min(gh - 1, gy + padCells);
+          const x0 = Math.max(0, gx - padCells), x1 = Math.min(gw - 1, gx + padCells);
+          for (let yy = y0; yy <= y1; yy++) {
+            const rowOff = yy * gw;
+            for (let xx = x0; xx <= x1; xx++) {
+              dilated[rowOff + xx] = 1;
+            }
+          }
+        }
+      }
+      for (let gy = 0; gy < gh; gy++) {
+        for (let gx = 0; gx < gw; gx++) {
+          if (dilated[gy * gw + gx]) occOffsets.push([gx, gy]);
+        }
+      }
+      return { gw, gh, padCells, occOffsets, labelPos: [bestX, bestY] };
+    }
+
+    // Pack multiple parts tightly using True-Shape occupancy nesting inside targetWidth (e.g. A4 printable width)
+    function nestPartsTrueShape(rawParts, gapMm = 6, targetWidthMm = 0) {
+      if (!rawParts || rawParts.length === 0) return { parts: [], w: 0, h: 0 };
+
+      // Ensure every part has a stable markId (#1, #2, ...) and normalized coords
+      const indexed = rawParts.map((p, idx) => {
+        const cp = cloneAndRotatePart(p, 0);
+        cp.markIdx = idx + 1;
+        cp.area = p.cuts.reduce((acc, c) => acc + polyArea(c), 0);
+        return cp;
+      });
+
+      // Single part: just compute interior label point and return
+      if (indexed.length === 1) {
+        const p0 = indexed[0];
+        const cell = Math.max(2, Math.min(8, Math.max(p0.w, p0.h) / 80));
+        const mk = buildPartMask(p0, cell, gapMm);
+        p0.markPos = mk.labelPos;
+        return { parts: [p0], w: p0.w, h: p0.h };
+      }
+
+      // Sort largest area first (classic bottom-left-fill nesting heuristic)
+      const sorted = indexed.slice().sort((a, b) => b.area - a.area);
+      const maxPartDim = Math.max(...sorted.map(p => Math.max(p.w, p.h)), 50);
+      const totalArea = sorted.reduce((s, p) => s + p.area, 0);
+      // Target bin width: fit nicely into A4 printable width if provided (or square-ish compact sheet)
+      const binW = targetWidthMm > 0
+        ? Math.max(targetWidthMm, Math.min(maxPartDim + gapMm, Math.ceil(maxPartDim / targetWidthMm) * targetWidthMm))
+        : Math.max(maxPartDim + gapMm * 2, Math.sqrt(totalArea * 1.45));
+
+      const cell = Math.max(2.5, Math.min(8, binW / 95));
+      const gridW = Math.ceil(binW / cell) + 4;
+      const maxGridH = Math.min(600, Math.ceil((sorted.reduce((s, p) => s + Math.min(p.w, p.h) + gapMm, 0) * 1.8) / cell) + 40);
+      const sheet = new Uint8Array(gridW * maxGridH);
+
+      const candidateAngles = [0, 90, 180, 270];
+      const placedParts = [];
+      let usedW = 0, usedH = 0;
+
+      for (const part of sorted) {
+        let bestPlacement = null;
+
+        for (const ang of candidateAngles) {
+          const rp = cloneAndRotatePart(part, ang);
+          const mk = buildPartMask(rp, cell, gapMm);
+          if (mk.gw > gridW) continue;
+
+          // Scan bottom-left (gy ascending, then gx ascending) with coarse stride 2 then fine refinement
+          const maxGx = gridW - mk.gw;
+          const maxGy = maxGridH - mk.gh;
+          let found = null;
+
+          outerScan:
+          for (let gy = 0; gy <= maxGy; gy += 1) {
+            // Early prune if already worse than bestPlacement's top edge
+            if (bestPlacement && (gy + mk.gh) > bestPlacement.topY + 4) break;
+            for (let gx = 0; gx <= maxGx; gx += 1) {
+              let collides = false;
+              const offs = mk.occOffsets;
+              for (let k = 0; k < offs.length; k++) {
+                const idx = (gy + offs[k][1]) * gridW + (gx + offs[k][0]);
+                if (sheet[idx]) { collides = true; break; }
+              }
+              if (!collides) {
+                found = { gx, gy, topY: gy + mk.gh, rightX: gx + mk.gw, rp, mk };
+                break outerScan;
+              }
+            }
+          }
+
+          if (found) {
+            const score = found.topY * 10000 + found.rightX;
+            if (!bestPlacement || score < bestPlacement.score) {
+              bestPlacement = { ...found, score };
+            }
+          }
+        }
+
+        // Fallback if part wider than binW
+        if (!bestPlacement) {
+          const rp = cloneAndRotatePart(part, 0);
+          const mk = buildPartMask(rp, cell, gapMm);
+          const gy = Math.min(maxGridH - mk.gh - 1, Math.ceil(usedH / cell) + 1);
+          bestPlacement = { gx: 0, gy: Math.max(0, gy), rp, mk };
+        }
+
+        // Stamp into sheet occupancy grid
+        const { gx, gy, rp, mk } = bestPlacement;
+        for (let k = 0; k < mk.occOffsets.length; k++) {
+          const sx = gx + mk.occOffsets[k][0];
+          const sy = gy + mk.occOffsets[k][1];
+          if (sx >= 0 && sx < gridW && sy >= 0 && sy < maxGridH) {
+            sheet[sy * gridW + sx] = 1;
+          }
+        }
+
+        // Translate real part coordinates to placed world position
+        const worldX = (gx + mk.padCells) * cell;
+        const worldY = (gy + mk.padCells) * cell;
+        translatePart(rp, worldX, worldY);
+        rp.markIdx = part.markIdx;
+        rp.markPos = [mk.labelPos[0] + worldX, mk.labelPos[1] + worldY];
+        placedParts.push(rp);
+
+        usedW = Math.max(usedW, worldX + rp.w);
+        usedH = Math.max(usedH, worldY + rp.h);
+      }
+
+      // Normalize entire nested group to start cleanly at (0, 0)
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      placedParts.forEach(p => p.cuts.forEach(c => c.forEach(pt => {
+        if (pt[0] < minX) minX = pt[0]; if (pt[1] < minY) minY = pt[1];
+        if (pt[0] > maxX) maxX = pt[0]; if (pt[1] > maxY) maxY = pt[1];
+      })));
+      if (isFinite(minX)) {
+        placedParts.forEach(p => {
+          translatePart(p, -minX, -minY);
+          p.markPos = [p.markPos[0] - minX, p.markPos[1] - minY];
+        });
+      }
+      // Restore original part numbering order (#1, #2, ...)
+      placedParts.sort((a, b) => a.markIdx - b.markIdx);
+      return { parts: placedParts, w: Math.max(0, maxX - minX), h: Math.max(0, maxY - minY) };
+    }
+
+    // =========================================================================
+    // 4. GEOMETRY ENGINE (14 FULL SHEET METAL GENERATORS)
+    // =========================================================================
+    function computeGeometry() {
+      const id = state.shapeId;
+      const p = state.params[id];
+      const t = Math.max(0.1, Number(state.thickness) || 1.5);
+      const mode = state.dimMode;
+      const seam = Math.max(0, Number(state.seam) || 0);
+      const parts = [];
+      const meshes3D = [];
+      const extraLines = [];
+
+      // Validate basic positive values
+      const shapeDef = SHAPES.find(s => s.id === id);
+      for (const pd of shapeDef.params) {
+        const v = Number(p[pd.k]);
+        if (isNaN(v) || v < pd.min || v > pd.max) {
+          return { error: `Thông số "${pd.label}" phải nằm trong khoảng [${pd.min}, ${pd.max}].` };
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 1. CONCENTRIC CONE
+      // -----------------------------------------------------------------------
+      if (id === 'cone_concentric') {
+        const D1 = adjDia(p.D, t, mode);
+        const D2 = adjDia(p.d, t, mode);
+        const hasMid = p.Dmid && p.Dmid > 0;
+        const Dmid = hasMid ? adjDia(p.Dmid, t, mode) : (D1 + D2) / 2;
+        const H = p.H;
+        const angDeg = p.angle;
+        const segs = 48;
+
+        const tiers = hasMid
+          ? [{ da: D1, db: Dmid, z0: 0, z1: H/2, label: 'Tầng dưới' }, { da: Dmid, db: D2, z0: H/2, z1: H, label: 'Tầng trên' }]
+          : [{ da: D1, db: D2, z0: 0, z1: H, label: 'Phôi nón cụt' }];
+
+        tiers.forEach((tier, ti) => {
+          const hT = tier.z1 - tier.z0;
+          const quads = [];
+          for (let i = 0; i < segs; i++) {
+            const a0 = (angDeg * DEG) * (i / segs);
+            const a1 = (angDeg * DEG) * ((i + 1) / segs);
+            quads.push([
+              [tier.da/2*Math.cos(a0), tier.da/2*Math.sin(a0), tier.z0],
+              [tier.da/2*Math.cos(a1), tier.da/2*Math.sin(a1), tier.z0],
+              [tier.db/2*Math.cos(a1), tier.db/2*Math.sin(a1), tier.z1],
+              [tier.db/2*Math.cos(a0), tier.db/2*Math.sin(a0), tier.z1]
+            ]);
+          }
+          meshes3D.push(buildMeshData(quads, [], ti % 2 === 0 ? 0x38bdf8 : 0x0ea5e9));
+
+          if (Math.abs(tier.da - tier.db) < 0.05) {
+            const W = Math.PI * tier.da * (angDeg / 360) + seam;
+            const cut = [[0, 0], [W, 0], [W, hT], [0, hT]];
+            const bends = seam > 0 ? [{ pts: [[W - seam, 0], [W - seam, hT]], label: 'Mép ghép' }] : [];
+            parts.push({ name: `${tier.label} (Trụ)`, cuts: [cut], bends, holes: [], labels: [{ x: W/2, y: hT/2, text: `${tier.label} ${W.toFixed(1)}×${hT.toFixed(1)}` }] });
+            extraLines.push(`${tier.label}: Trụ Ø${tier.da.toFixed(1)} → ${W.toFixed(1)} × ${hT.toFixed(1)} mm`);
+          } else {
+            const Rbig = Math.max(tier.da, tier.db) / 2;
+            const Rsmall = Math.min(tier.da, tier.db) / 2;
+            const dr = Rbig - Rsmall;
+            const L = Math.hypot(dr, hT);
+            const R_out = (Rbig * L) / dr;
+            const R_in = (Rsmall * L) / dr;
+            const arcLen = Math.PI * 2 * Rbig * (angDeg / 360) + seam;
+            const theta = arcLen / R_out;
+            const startA = -theta / 2 + Math.PI / 2;
+            const endA = theta / 2 + Math.PI / 2;
+            const cut = [];
+            const arcSteps = 64;
+            for (let i = 0; i <= arcSteps; i++) {
+              const a = startA + (endA - startA) * (i / arcSteps);
+              cut.push([R_out * Math.cos(a), R_out * Math.sin(a)]);
+            }
+            if (R_in > 0.5) {
+              for (let i = arcSteps; i >= 0; i--) {
+                const a = startA + (endA - startA) * (i / arcSteps);
+                cut.push([R_in * Math.cos(a), R_in * Math.sin(a)]);
+              }
+            } else {
+              cut.push([0, 0]);
+            }
+            const bends = [];
+            if (seam > 0) {
+              const seamA = endA - (seam / R_out);
+              bends.push({ pts: [[R_in * Math.cos(seamA), R_in * Math.sin(seamA)], [R_out * Math.cos(seamA), R_out * Math.sin(seamA)]], label: 'Mép ghép' });
+            }
+            parts.push({
+              name: tier.label,
+              cuts: [cut],
+              bends,
+              holes: [],
+              labels: [{ x: 0, y: (R_out + R_in) / 2, text: `${tier.label}: R₁=${R_out.toFixed(1)} | R₂=${R_in.toFixed(1)} | α=${(theta*RAD).toFixed(1)}°` }]
+            });
+            extraLines.push(`${tier.label}: R₁=${R_out.toFixed(1)} mm, R₂=${R_in.toFixed(1)} mm, L=${L.toFixed(1)} mm, α=${(theta*RAD).toFixed(1)}°`);
+          }
+        });
+        if (hasMid) extraLines.push(`Tiết diện 2 tầng: Ø${D1.toFixed(1)} → Giữa Ø${Dmid.toFixed(1)} → Ø${D2.toFixed(1)} mm`);
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. ECCENTRIC CONE (EXACT TRIANGULATION)
+      // -----------------------------------------------------------------------
+      else if (id === 'cone_eccentric') {
+        const D = adjDia(p.D, t, mode);
+        const d = adjDia(p.d, t, mode);
+        const H = p.H, e = p.e, segs = Math.round(p.segs);
+        const B = [], T = [];
+        for (let i = 0; i <= segs; i++) {
+          const phi = (2 * Math.PI * i) / segs;
+          B.push([D/2 * Math.cos(phi), D/2 * Math.sin(phi), 0]);
+          T.push([e + d/2 * Math.cos(phi), d/2 * Math.sin(phi), H]);
+        }
+        const quads = [];
+        for (let i = 0; i < segs; i++) quads.push([B[i], B[i+1], T[i+1], T[i]]);
+        meshes3D.push(buildMeshData(quads, [], 0x38bdf8));
+
+        // Unfold via triangulation
+        const b2 = [[0, 0]];
+        const t2 = [[0, dist3(B[0], T[0])]];
+        const bends = [];
+        for (let i = 0; i < segs; i++) {
+          const lb = dist3(B[i], B[i+1]);
+          const ldiag = dist3(T[i], B[i+1]);
+          const lt = dist3(T[i], T[i+1]);
+          const lside = dist3(B[i+1], T[i+1]);
+          const bn = triangulate2D(b2[i], lb, t2[i], ldiag, -1);
+          const tn = triangulate2D(t2[i], lt, bn, lside, 1);
+          b2.push(bn);
+          t2.push(tn);
+          if (i < segs - 1 && (i + 1) % 2 === 0) {
+            bends.push({ pts: [bn, tn] });
+          }
+        }
+        const cut = [...b2, ...t2.slice().reverse()];
+        parts.push({ name: 'Nón lệch tâm', cuts: [cut], bends, holes: [], labels: [{ x: b2[Math.floor(segs/2)][0], y: (b2[Math.floor(segs/2)][1] + t2[Math.floor(segs/2)][1])/2, text: `Nón lệch tâm e=${e}` }] });
+        extraLines.push(`Phương pháp: Tam giác hóa chính xác (${segs} đường sinh)`);
+        extraLines.push(`Đường sinh ngắn nhất: ${dist3(B[0], T[0]).toFixed(1)} mm | Dài nhất: ${dist3(B[segs/2], T[segs/2]).toFixed(1)} mm`);
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. OBLIQUE CUT CYLINDER
+      // -----------------------------------------------------------------------
+      else if (id === 'cylinder_oblique') {
+        const D1 = adjDia(p.D, t, mode);
+        const D2 = p.D2 && p.D2 > 0 ? adjDia(p.D2, t, mode) : D1;
+        const hasMid = p.Dmid && p.Dmid > 0;
+        const Dmid = hasMid ? adjDia(p.Dmid, t, mode) : (D1 + D2) / 2;
+        const R1 = D1 / 2, R2 = D2 / 2, H = p.H;
+        const t1 = Math.tan(p.a1 * DEG), t2 = Math.tan(p.a2 * DEG);
+        const segs = Math.round(p.segs);
+        const zMinTop = H - R2 * t1;
+        const zMaxBot = R1 * t2;
+        if (zMinTop - zMaxBot < 8) {
+          return { error: 'Góc cắt quá lớn khiến hai mặt cắt giao nhau. Hãy tăng chiều cao H hoặc giảm góc cắt.' };
+        }
+        const B = [], M = [], T = [];
+        for (let i = 0; i <= segs; i++) {
+          const phi = (2 * Math.PI * i) / segs;
+          const zb = R1 * t2 * (1 - Math.cos(phi)) / 2;
+          const zt = H + R2 * t1 * Math.cos(phi);
+          B.push([R1 * Math.cos(phi), R1 * Math.sin(phi), zb]);
+          M.push([(Dmid/2) * Math.cos(phi), (Dmid/2) * Math.sin(phi), (zb + zt) / 2]);
+          T.push([R2 * Math.cos(phi), R2 * Math.sin(phi), zt]);
+        }
+
+        const sections = hasMid
+          ? [{ bot: B, top: M, name: 'Đoạn dưới' }, { bot: M, top: T, name: 'Đoạn trên' }]
+          : [{ bot: B, top: T, name: 'Ống cắt xiên' }];
+
+        sections.forEach((sec, si) => {
+          const quads = [];
+          for (let i = 0; i < segs; i++) quads.push([sec.bot[i], sec.bot[i+1], sec.top[i+1], sec.top[i]]);
+          meshes3D.push(buildMeshData(quads, [], si % 2 === 0 ? 0x38bdf8 : 0x0ea5e9));
+          const u = unfoldQuadStrip(sec.bot, sec.top, 4);
+          const midIdx = Math.floor(segs / 2);
+          parts.push({
+            name: sec.name,
+            cuts: [u.cut],
+            bends: u.bends,
+            holes: [],
+            labels: [{ x: u.b2[midIdx][0], y: (u.b2[midIdx][1] + u.t2[midIdx][1]) / 2, text: sec.name }]
+          });
+        });
+        extraLines.push(`Đầu dưới Ø${D1.toFixed(1)} → ${hasMid ? `Giữa Ø${Dmid.toFixed(1)} → ` : ''}Đầu trên Ø${D2.toFixed(1)} mm`);
+        extraLines.push(`Góc cắt dưới: ${p.a2}° | Góc cắt trên: ${p.a1}°`);
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. RECTANGULAR PYRAMID FRUSTUM / HOPPER
+      // -----------------------------------------------------------------------
+      else if (id === 'pyramid_rect') {
+        const A = p.A, Bw = p.B, a = p.a, b = p.b, H = p.H, ex = p.ex, ey = p.ey;
+        // 4 bottom corners (CCW) and 4 top corners
+        const Bc = [[-A/2, -Bw/2, 0], [A/2, -Bw/2, 0], [A/2, Bw/2, 0], [-A/2, Bw/2, 0]];
+        const Tc = [[ex-a/2, ey-b/2, H], [ex+a/2, ey-b/2, H], [ex+a/2, ey+b/2, H], [ex-a/2, ey+b/2, H]];
+        const quads = [];
+        const faceNormals = [];
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4;
+          quads.push([Bc[i], Bc[j], Tc[j], Tc[i]]);
+          faceNormals.push(triNormal(Bc[i], Bc[j], Tc[j]));
+        }
+        meshes3D.push(buildMeshData(quads, [], 0x38bdf8));
+
+        // Unfold 4 trapezoidal faces connected along edges 1, 2, 3 (seam at edge 0)
+        const b2 = [[0, 0]];
+        const t2 = [[0, dist3(Bc[0], Tc[0])]];
+        const bends = [];
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4;
+          const lb = dist3(Bc[i], Bc[j]);
+          const ldiag = dist3(Tc[i], Bc[j]);
+          const lt = dist3(Tc[i], Tc[j]);
+          const lside = dist3(Bc[j], Tc[j]);
+          const bn = triangulate2D(b2[i], lb, t2[i], ldiag, -1);
+          const tn = triangulate2D(t2[i], lt, bn, lside, 1);
+          b2.push(bn);
+          t2.push(tn);
+          if (i < 3) {
+            const ang = dihedralBendDeg(faceNormals[i], faceNormals[(i+1)%4]);
+            bends.push({ pts: [bn, tn], label: `Chấn ${ang.toFixed(1)}°` });
+          }
+        }
+        const cut = [...b2, ...t2.slice().reverse()];
+        parts.push({ name: 'Phễu chóp chữ nhật', cuts: [cut], bends, holes: [], labels: [{ x: (b2[2][0]+t2[2][0])/2, y: (b2[2][1]+t2[2][1])/2, text: '4 mặt phễu liền tấm' }] });
+        extraLines.push(`Số đường chấn gập: 3 đường (kèm góc chấn trên bản vẽ 2D)`);
+        extraLines.push(`Độ lệch tâm: eX = ${ex} mm, eY = ${ey} mm`);
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. REGULAR POLYGONAL FRUSTUM
+      // -----------------------------------------------------------------------
+      else if (id === 'pyramid_poly') {
+        const N = Math.round(p.N);
+        const D = adjDia(p.D, t, mode), d = adjDia(p.d, t, mode), H = p.H;
+        const Bc = [], Tc = [];
+        for (let i = 0; i <= N; i++) {
+          const phi = (2 * Math.PI * i) / N;
+          Bc.push([D/2*Math.cos(phi), D/2*Math.sin(phi), 0]);
+          Tc.push([d/2*Math.cos(phi), d/2*Math.sin(phi), H]);
+        }
+        const quads = [], normals = [];
+        for (let i = 0; i < N; i++) {
+          quads.push([Bc[i], Bc[i+1], Tc[i+1], Tc[i]]);
+          normals.push(triNormal(Bc[i], Bc[i+1], Tc[i+1]));
+        }
+        meshes3D.push(buildMeshData(quads, [], 0x38bdf8));
+
+        const b2 = [[0, 0]], t2 = [[0, dist3(Bc[0], Tc[0])]];
+        const bends = [];
+        const bendAng = dihedralBendDeg(normals[0], normals[1 % N]);
+        for (let i = 0; i < N; i++) {
+          const lb = dist3(Bc[i], Bc[i+1]);
+          const ldiag = dist3(Tc[i], Bc[i+1]);
+          const lt = dist3(Tc[i], Tc[i+1]);
+          const lside = dist3(Bc[i+1], Tc[i+1]);
+          const bn = triangulate2D(b2[i], lb, t2[i], ldiag, -1);
+          const tn = triangulate2D(t2[i], lt, bn, lside, 1);
+          b2.push(bn); t2.push(tn);
+          if (i < N - 1) bends.push({ pts: [bn, tn], label: `${bendAng.toFixed(1)}°` });
+        }
+        const cut = [...b2, ...t2.slice().reverse()];
+        parts.push({ name: `Chóp ${N} cạnh`, cuts: [cut], bends, holes: [], labels: [{ x: b2[Math.floor(N/2)][0], y: (b2[Math.floor(N/2)][1]+t2[Math.floor(N/2)][1])/2, text: `Đa giác ${N} cạnh • Chấn ${bendAng.toFixed(1)}°` }] });
+        extraLines.push(`Cạnh đáy lớn: ${(D * Math.sin(Math.PI/N)).toFixed(1)} mm | Đáy nhỏ: ${(d * Math.sin(Math.PI/N)).toFixed(1)} mm`);
+        extraLines.push(`Góc chấn mỗi cạnh: ${bendAng.toFixed(1)}° (${N-1} đường chấn)`);
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. SQUARE-TO-ROUND TRANSITION (EXACT TRIANGULATION)
+      // -----------------------------------------------------------------------
+      else if (id === 'square_to_round') {
+        const A = p.A, Bw = p.B, D = adjDia(p.D, t, mode), H = p.H, ex = p.ex, ey = p.ey;
+        const qSegs = Math.round(p.segs);
+        const R = D / 2;
+        // 4 corners & 4 edge midpoints at z=0
+        const C = [[A/2, Bw/2, 0], [-A/2, Bw/2, 0], [-A/2, -Bw/2, 0], [A/2, -Bw/2, 0]];
+        const M = [[0, Bw/2, 0], [-A/2, 0, 0], [0, -Bw/2, 0], [A/2, 0, 0]];
+        // Circle points: 4 quadrants, each has qSegs steps
+        const totalC = 4 * qSegs;
+        const P = [];
+        for (let i = 0; i <= totalC; i++) {
+          const phi = (2 * Math.PI * i) / totalC;
+          P.push([ex + R * Math.cos(phi), ey + R * Math.sin(phi), H]);
+        }
+
+        // Build 3D triangles
+        const tris3D = [];
+        for (let q = 0; q < 4; q++) {
+          const cPt = C[q];
+          const i0 = q * qSegs;
+          for (let s = 0; s < qSegs; s++) {
+            tris3D.push([cPt, P[i0 + s], P[i0 + s + 1]]);
+          }
+          const nextC = C[(q + 1) % 4];
+          tris3D.push([cPt, P[(q + 1) * qSegs], nextC]);
+        }
+        meshes3D.push(buildMeshData([], tris3D, 0x38bdf8));
+
+        // Unfold into 2 symmetric/clean halves (Half 1: M[3] -> C[0] -> C[1] -> M[1]; Half 2: M[1] -> C[2] -> C[3] -> M[3])
+        const unfoldHalf = (halfIdx) => {
+          const qA = halfIdx === 0 ? 0 : 2;
+          const qB = halfIdx === 0 ? 1 : 3;
+          const mStart = halfIdx === 0 ? M[3] : M[1];
+          const mEnd   = halfIdx === 0 ? M[1] : M[3];
+          const cA = C[qA], cB = C[qB];
+          const pStartIdx = qA * qSegs;
+
+          const topPts = [];
+          const botPts = [];
+          const bends = [];
+
+          // Start edge: mStart -> P[pStartIdx]
+          const b0 = [0, 0];
+          const p0 = [0, dist3(mStart, P[pStartIdx])];
+          botPts.push(b0);
+          topPts.push(p0);
+
+          // Triangle (mStart, cA, P[pStartIdx])
+          const cA2 = triangulate2D(b0, dist3(mStart, cA), p0, dist3(P[pStartIdx], cA), -1);
+          botPts.push(cA2);
+          bends.push({ pts: [cA2, p0] });
+
+          // Fan around cA
+          let curP = p0;
+          for (let s = 0; s < qSegs; s++) {
+            const pA = P[pStartIdx + s], pB = P[pStartIdx + s + 1];
+            const nextP = triangulate2D(curP, dist3(pA, pB), cA2, dist3(cA, pB), 1);
+            topPts.push(nextP);
+            bends.push({ pts: [cA2, nextP] });
+            curP = nextP;
+          }
+
+          // Flat face (cA, cB, P[pStartIdx + qSegs])
+          const pMid = P[pStartIdx + qSegs];
+          const cB2 = triangulate2D(cA2, dist3(cA, cB), curP, dist3(pMid, cB), -1);
+          botPts.push(cB2);
+          bends.push({ pts: [cB2, curP] });
+
+          // Fan around cB
+          for (let s = 0; s < qSegs; s++) {
+            const pA = P[pStartIdx + qSegs + s], pB = P[pStartIdx + qSegs + s + 1];
+            const nextP = triangulate2D(curP, dist3(pA, pB), cB2, dist3(cB, pB), 1);
+            topPts.push(nextP);
+            bends.push({ pts: [cB2, nextP] });
+            curP = nextP;
+          }
+
+          // End triangle (cB, mEnd, P[pStartIdx + 2*qSegs])
+          const pLast = P[pStartIdx + 2 * qSegs];
+          const bEnd = triangulate2D(cB2, dist3(cB, mEnd), curP, dist3(pLast, mEnd), -1);
+          botPts.push(bEnd);
+
+          const cut = [...botPts, ...topPts.slice().reverse()];
+          return {
+            name: `Nửa ${halfIdx + 1} (Vuông-Tròn)`,
+            cuts: [cut],
+            bends,
+            holes: [],
+            labels: [{ x: (cA2[0]+cB2[0])/2, y: (cA2[1]+curP[1])/2, text: `Nửa ${halfIdx + 1}` }]
+          };
+        };
+
+        parts.push(unfoldHalf(0), unfoldHalf(1));
+        extraLines.push(`Tách thành 2 nửa ghép mí đối xứng (mỗi góc chia ${qSegs} bước chấn)`);
+        extraLines.push(`Chu vi miệng tròn: ${(Math.PI * D).toFixed(1)} mm | Chu vi đáy: ${(2*(A+Bw)).toFixed(1)} mm`);
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. RECTANGLE-TO-OBROUND (OVAL)
+      // -----------------------------------------------------------------------
+      else if (id === 'rect_to_oval') {
+        const A = p.A, Bw = p.B, L = p.L, W = p.W, H = p.H;
+        if (W > L) return { error: 'Chiều rộng ô-van W không được lớn hơn chiều dài L.' };
+        const qSegs = Math.round(p.segs);
+        const r = W / 2;
+        const ls = (L - W) / 2; // half straight length
+        const C = [[A/2, Bw/2, 0], [-A/2, Bw/2, 0], [-A/2, -Bw/2, 0], [A/2, -Bw/2, 0]];
+        const M = [[0, Bw/2, 0], [-A/2, 0, 0], [0, -Bw/2, 0], [A/2, 0, 0]];
+
+        // Build obround points in 4 quadrants
+        const quadPts = [[], [], [], []];
+        for (let s = 0; s <= qSegs; s++) {
+          const a0 = (Math.PI / 2) * (s / qSegs);
+          quadPts[0].push([ls + r * Math.cos(a0), r * Math.sin(a0), H]);
+          const a1 = Math.PI / 2 + a0;
+          quadPts[1].push([-ls + r * Math.cos(a1), r * Math.sin(a1), H]);
+          const a2 = Math.PI + a0;
+          quadPts[2].push([-ls + r * Math.cos(a2), r * Math.sin(a2), H]);
+          const a3 = 1.5 * Math.PI + a0;
+          quadPts[3].push([ls + r * Math.cos(a3), r * Math.sin(a3), H]);
+        }
+
+        const tris3D = [], quads3D = [];
+        for (let q = 0; q < 4; q++) {
+          for (let s = 0; s < qSegs; s++) tris3D.push([C[q], quadPts[q][s], quadPts[q][s+1]]);
+          const nq = (q + 1) % 4;
+          quads3D.push([C[q], quadPts[q][qSegs], quadPts[nq][0], C[nq]]);
+        }
+        meshes3D.push(buildMeshData(quads3D, tris3D, 0x38bdf8));
+
+        // Unfold half 1 (M3 -> C0 -> C1 -> M1) and half 2 (M1 -> C2 -> C3 -> M3)
+        const unfoldObroundHalf = (halfIdx) => {
+          const qA = halfIdx === 0 ? 0 : 2;
+          const qB = halfIdx === 0 ? 1 : 3;
+          const mS = halfIdx === 0 ? M[3] : M[1];
+          const mE = halfIdx === 0 ? M[1] : M[3];
+          const cA = C[qA], cB = C[qB];
+          const pA0 = quadPts[qA][0];
+
+          const botPts = [[0, 0]], topPts = [[0, dist3(mS, pA0)]], bends = [];
+          const cA2 = triangulate2D(botPts[0], dist3(mS, cA), topPts[0], dist3(pA0, cA), -1);
+          botPts.push(cA2);
+          bends.push({ pts: [cA2, topPts[0]] });
+
+          let curP = topPts[0];
+          for (let s = 0; s < qSegs; s++) {
+            const p1 = quadPts[qA][s], p2 = quadPts[qA][s+1];
+            const np = triangulate2D(curP, dist3(p1, p2), cA2, dist3(cA, p2), 1);
+            topPts.push(np);
+            bends.push({ pts: [cA2, np] });
+            curP = np;
+          }
+          // Trapezoid between qA[qSegs] and qB[0]
+          const pBridgeA = quadPts[qA][qSegs], pBridgeB = quadPts[qB][0];
+          const cB2 = triangulate2D(cA2, dist3(cA, cB), curP, dist3(pBridgeA, cB), -1);
+          botPts.push(cB2);
+          bends.push({ pts: [cB2, curP] });
+          if (dist3(pBridgeA, pBridgeB) > 0.1) {
+            const npB = triangulate2D(curP, dist3(pBridgeA, pBridgeB), cB2, dist3(cB, pBridgeB), 1);
+            topPts.push(npB);
+            bends.push({ pts: [cB2, npB] });
+            curP = npB;
+          }
+          for (let s = 0; s < qSegs; s++) {
+            const p1 = quadPts[qB][s], p2 = quadPts[qB][s+1];
+            const np = triangulate2D(curP, dist3(p1, p2), cB2, dist3(cB, p2), 1);
+            topPts.push(np);
+            bends.push({ pts: [cB2, np] });
+            curP = np;
+          }
+          const pLast = quadPts[qB][qSegs];
+          const bEnd = triangulate2D(cB2, dist3(cB, mE), curP, dist3(pLast, mE), -1);
+          botPts.push(bEnd);
+
+          return {
+            name: `Nửa ${halfIdx + 1} (CN-Ôvan)`,
+            cuts: [[...botPts, ...topPts.slice().reverse()]],
+            bends, holes: [],
+            labels: [{ x: (cA2[0]+cB2[0])/2, y: (cA2[1]+curP[1])/2, text: `Nửa ${halfIdx + 1}` }]
+          };
+        };
+
+        parts.push(unfoldObroundHalf(0), unfoldObroundHalf(1));
+        extraLines.push(`Miệng ô-van: ${L} × ${W} mm (đoạn thẳng ${(L-W).toFixed(1)} mm)`);
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. SEGMENTED ROUND ELBOW
+      // -----------------------------------------------------------------------
+      else if (id === 'elbow_round') {
+        const D1 = adjDia(p.D, t, mode);
+        const D2 = p.D2 && p.D2 > 0 ? adjDia(p.D2, t, mode) : D1;
+        const DmidRaw = p.Dmid && p.Dmid > 0 ? adjDia(p.Dmid, t, mode) : 0;
+        const R = p.R, ang = p.angle * DEG;
+        const n = Math.round(p.n), segs = Math.round(p.segs);
+        const rMax = Math.max(D1, D2, DmidRaw) / 2;
+        if (R <= rMax + 5) return { error: `Bán kính cong tâm R (${R}) phải lớn hơn bán kính ống lớn nhất (${rMax.toFixed(1)}).` };
+
+        const beta = ang / (2 * (n - 1));
+        const jointAngles = [0];
+        for (let k = 0; k < n - 1; k++) jointAngles.push(beta + k * 2 * beta);
+        jointAngles.push(ang);
+
+        // Compute exact 3D rings (each ring k has its own interpolated or custom-middle diameter!)
+        const ringRadius = (k) => interpEndMid(D1, D2, DmidRaw, jointAngles[k] / ang) / 2;
+        const ringPts = [];
+        for (let k = 0; k <= n; k++) {
+          const th = jointAngles[k];
+          const rk = ringRadius(k);
+          const pts = [];
+          for (let i = 0; i <= segs; i++) {
+            const phi = (2 * Math.PI * i) / segs;
+            const rad = R + rk * Math.cos(phi);
+            pts.push([rad * Math.cos(th) - R, rk * Math.sin(phi), rad * Math.sin(th)]);
+          }
+          ringPts.push(pts);
+        }
+
+        // Build 3D & exact 2D unfolded pattern for every gore k
+        for (let k = 0; k < n; k++) {
+          const B = ringPts[k], T = ringPts[k + 1];
+          const quads = [];
+          for (let i = 0; i < segs; i++) quads.push([B[i], B[i+1], T[i+1], T[i]]);
+          meshes3D.push(buildMeshData(quads, [], k % 2 === 0 ? 0x38bdf8 : 0x0ea5e9));
+
+          const u = unfoldQuadStrip(B, T, 0);
+          const midIdx = Math.floor(segs / 2);
+          const dA = (ringRadius(k) * 2).toFixed(0), dB = (ringRadius(k + 1) * 2).toFixed(0);
+          parts.push({
+            name: `Đốt ${k + 1}/${n} (Ø${dA}→Ø${dB})`,
+            cuts: [u.cut],
+            bends: [],
+            holes: [],
+            labels: [{ x: u.b2[midIdx][0], y: (u.b2[midIdx][1] + u.t2[midIdx][1]) / 2, text: `Đốt ${k+1} (Ø${dA}→Ø${dB})` }]
+          });
+        }
+        const dMidShow = interpEndMid(D1, D2, DmidRaw, 0.5);
+        extraLines.push(`ĐK đầu 1: Ø${D1.toFixed(1)} → Giữa: Ø${dMidShow.toFixed(1)} → Đầu 2: Ø${D2.toFixed(1)} mm`);
+        extraLines.push(`Góc cắt mỗi mặt ghép β = ${(beta * RAD).toFixed(2)}° (${n} đốt)`);
+      }
+
+      // -----------------------------------------------------------------------
+      // 9. RECTANGULAR DUCT ELBOW
+      // -----------------------------------------------------------------------
+      else if (id === 'elbow_rect') {
+        const A1 = p.A, B1 = p.B;
+        const A2 = p.A2 && p.A2 > 0 ? p.A2 : A1;
+        const B2 = p.B2 && p.B2 > 0 ? p.B2 : B1;
+        const Amid = p.Amid || 0, Bmid = p.Bmid || 0;
+        const R = p.R, ang = p.angle * DEG;
+        const steps = 36;
+
+        const inB = [], outB = [], inT = [], outT = [];
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const a = ang * u;
+          const Au = interpEndMid(A1, A2, Amid, u);
+          const Bu = interpEndMid(B1, B2, Bmid, u);
+          const Rout = R + Au;
+          inB.push( [R * Math.cos(a),    -Bu/2, R * Math.sin(a)]);
+          outB.push([Rout * Math.cos(a), -Bu/2, Rout * Math.sin(a)]);
+          inT.push( [R * Math.cos(a),     Bu/2, R * Math.sin(a)]);
+          outT.push([Rout * Math.cos(a),  Bu/2, Rout * Math.sin(a)]);
+        }
+        const quads = [];
+        for (let i = 0; i < steps; i++) {
+          quads.push([inB[i], outB[i], outB[i+1], inB[i+1]]);
+          quads.push([inT[i], inT[i+1], outT[i+1], outT[i]]);
+          quads.push([outB[i], outT[i], outT[i+1], outB[i+1]]);
+          quads.push([inB[i], inB[i+1], inT[i+1], inT[i]]);
+        }
+        meshes3D.push(buildMeshData(quads, [], 0x38bdf8));
+
+        // Exact 2D unfolding of Cheek (x2), Outer Heel, and Inner Throat
+        const cheekU = unfoldQuadStrip(inB, outB, 0);
+        const heelU  = unfoldQuadStrip(outB, outT, 0);
+        const throatU = unfoldQuadStrip(inB, inT, 0);
+        const midI = Math.floor(steps / 2);
+        parts.push(
+          { name: 'Má bên (×2 tấm)', cuts: [cheekU.cut], bends: [], holes: [], labels: [{ x: (cheekU.b2[midI][0]+cheekU.t2[midI][0])/2, y: (cheekU.b2[midI][1]+cheekU.t2[midI][1])/2, text: 'Má bên (×2)' }] },
+          { name: 'Lưng ngoài', cuts: [heelU.cut], bends: [], holes: [], labels: [{ x: heelU.b2[midI][0], y: (heelU.b2[midI][1]+heelU.t2[midI][1])/2, text: 'Lưng ngoài' }] },
+          { name: 'Bụng trong', cuts: [throatU.cut], bends: [], holes: [], labels: [{ x: throatU.b2[midI][0], y: (throatU.b2[midI][1]+throatU.t2[midI][1])/2, text: 'Bụng trong' }] }
+        );
+        const AmS = interpEndMid(A1, A2, Amid, 0.5), BmS = interpEndMid(B1, B2, Bmid, 0.5);
+        extraLines.push(`Đầu 1: ${A1}×${B1} → Giữa: ${AmS.toFixed(0)}×${BmS.toFixed(0)} → Đầu 2: ${A2}×${B2} mm`);
+        extraLines.push(`Bán kính trong R = ${R} mm | Góc uốn = ${p.angle}°`);
+      }
+
+      // -----------------------------------------------------------------------
+      // 10. PIPE-TO-PIPE BRANCH TEE / LATERAL & HIERARCHICAL MULTI-BRANCH MANIFOLD
+      // -----------------------------------------------------------------------
+      else if (id === 'pipe_tee') {
+        const D1 = adjDia(p.D1, t, mode);
+        const r1 = D1 / 2;
+        const segs = Math.round(p.segs);
+        const Lmain = Math.max(100, p.Lmain || 700);
+
+        const vAdd = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+        const vScale = (a, k) => [a[0]*k, a[1]*k, a[2]*k];
+        const toWorld = (frame, x, y, z) => [
+          frame.origin[0] + x*frame.ax[0] + y*frame.ay[0] + z*frame.az[0],
+          frame.origin[1] + x*frame.ax[1] + y*frame.ay[1] + z*frame.az[1],
+          frame.origin[2] + x*frame.ax[2] + y*frame.ay[2] + z*frame.az[2]
+        ];
+        const dirToWorld = (frame, x, y, z) => [
+          x*frame.ax[0] + y*frame.ay[0] + z*frame.az[0],
+          x*frame.ax[1] + y*frame.ay[1] + z*frame.az[1],
+          x*frame.ax[2] + y*frame.ay[2] + z*frame.az[2]
+        ];
+
+        // Pipe nodes array: index 0 = Main Pipe, index 1 = Nhánh 1, index 2 = Nhánh 2...
+        const pipes = [{
+          name: `Ống chính Ø${p.D1}`,
+          D: D1, r: r1, sMin: -Lmain/2, sMax: Lmain/2,
+          origin: [0, 0, 0], ax: [1, 0, 0], ay: [0, 1, 0], az: [0, 0, 1],
+          holes: [], cut2D: null, isMain: true
+        }];
+
+        // Build full list of branch definitions
+        const branches = [
+          { D: p.D2, theta: p.theta, Lb: p.Lb, posX: p.pos1 || 0, rot: p.rot1 || 0, parentIdx: 0, name: 'Nhánh 1' },
+          ...state.extraBranches.map((eb, idx) => ({
+            D: Number(eb.D) || 120,
+            theta: Number(eb.theta) || 90,
+            Lb: Number(eb.Lb) || 180,
+            posX: Number(eb.posX) || 0,
+            rot: Number(eb.rot) || 0,
+            parentIdx: Math.min(idx + 1, Math.max(0, parseInt(eb.parentIdx, 10) || 0)),
+            name: `Nhánh ${idx + 2}`
+          }))
+        ];
+
+        // 3D Main pipe mesh
+        const mainQuads = [];
+        for (let i = 0; i < segs; i++) {
+          const a0 = (2*Math.PI*i)/segs, a1 = (2*Math.PI*(i+1))/segs;
+          mainQuads.push([
+            [-Lmain/2, r1*Math.cos(a0), r1*Math.sin(a0)],
+            [ Lmain/2, r1*Math.cos(a0), r1*Math.sin(a0)],
+            [ Lmain/2, r1*Math.cos(a1), r1*Math.sin(a1)],
+            [-Lmain/2, r1*Math.cos(a1), r1*Math.sin(a1)]
+          ]);
+        }
+        meshes3D.push({ ...buildMeshData(mainQuads, [], 0x64748b), branchIdx: -1 });
+
+        const branchColors = [0x38bdf8, 0x22d3ee, 0x34d399, 0xa78bfa, 0xf472b6];
+
+        for (let bi = 0; bi < branches.length; bi++) {
+          const br = branches[bi];
+          const parent = pipes[br.parentIdx] || pipes[0];
+          const Db = adjDia(br.D, t, mode);
+          if (Db > parent.D) {
+            return { error: `Đường kính ${br.name} (${br.D}) không được lớn hơn ống mẹ "${parent.name}" (${parent.D.toFixed(0)}).` };
+          }
+          if (br.theta < 25 || br.theta > 155) {
+            return { error: `Góc giao của ${br.name} phải nằm trong khoảng 25° – 155°.` };
+          }
+
+          const rP = parent.r, rb = Db / 2;
+          const th = br.theta * DEG;
+          const sinT = Math.sin(th), cosT = Math.cos(th);
+          const roll = (br.rot || 0) * DEG;
+          const cosR = Math.cos(roll), sinR = Math.sin(roll);
+          const circB = Math.PI * Db;
+
+          // Position along parent axis: for main pipe posX is centered at 0; for sub-branch parent, offset from parent's mid/base
+          const attachS = parent.isMain ? br.posX : (parent.sMin + (parent.sMax - parent.sMin) * 0.5 + br.posX);
+
+          const sHitArr = [];
+          let maxSHit = -Infinity, minSHit = Infinity;
+          for (let i = 0; i <= segs; i++) {
+            const phi = (2 * Math.PI * i) / segs;
+            const y0 = rb * Math.sin(phi);
+            const u  = rb * Math.cos(phi);
+            const zHit = Math.sqrt(Math.max(0, rP*rP - y0*y0));
+            const sHit = (zHit + u * cosT) / sinT;
+            sHitArr.push(sHit);
+            if (sHit > maxSHit) maxSHit = sHit;
+            if (sHit < minSHit) minSHit = sHit;
+          }
+          const sTop = maxSHit + br.Lb;
+
+          const b2Bot = [], b2Top = [], holePts = [];
+          for (let i = 0; i <= segs; i++) {
+            const phi = (2 * Math.PI * i) / segs;
+            const y0 = rb * Math.sin(phi);
+            const u  = rb * Math.cos(phi);
+            const sHit = sHitArr[i];
+
+            b2Bot.push([(circB * i) / segs, sHit - minSHit]);
+            b2Top.push([(circB * i) / segs, sTop - minSHit]);
+
+            if (i < segs) {
+              const xOnParent = attachS + sHit * cosT + u * sinT;
+              const alphaLocal = Math.asin(Math.max(-1, Math.min(1, y0 / rP)));
+              let alphaTotal = roll + alphaLocal;
+              while (alphaTotal > Math.PI) alphaTotal -= 2 * Math.PI;
+              while (alphaTotal < -Math.PI) alphaTotal += 2 * Math.PI;
+
+              if (parent.isMain) {
+                holePts.push([xOnParent, rP * alphaTotal]);
+              } else {
+                // Map into parent sub-branch 2D flat pattern coordinates: X = circPos [0..2pi*rP], Y = s - parent.sMin
+                let phiParent = alphaTotal;
+                if (phiParent < 0) phiParent += 2 * Math.PI;
+                holePts.push([rP * phiParent, xOnParent - parent.sMin]);
+              }
+            }
+          }
+          parent.holes.push(holePts);
+
+          // Helper: local point in parent's frame -> World 3D
+          const brPt3D = (phi, s) => {
+            const y0 = rb * Math.sin(phi);
+            const u  = rb * Math.cos(phi);
+            const xL = attachS + s * cosT + u * sinT;
+            const zL = s * sinT - u * cosT;
+            const yRot = y0 * cosR - zL * sinR;
+            const zRot = y0 * sinR + zL * cosR;
+            return toWorld(parent, xL, yRot, zRot);
+          };
+
+          const brQuads = [];
+          for (let i = 0; i < segs; i++) {
+            const p0 = (2*Math.PI*i)/segs, p1 = (2*Math.PI*(i+1))/segs;
+            brQuads.push([brPt3D(p0, sHitArr[i]), brPt3D(p1, sHitArr[i+1]), brPt3D(p1, sTop), brPt3D(p0, sTop)]);
+          }
+          const isSelected = (state.selectedBranchIdx === bi);
+          const col = isSelected ? 0xfbbf24 : branchColors[bi % branchColors.length];
+          meshes3D.push({ ...buildMeshData(brQuads, [], col), branchIdx: bi });
+
+          // Register this branch's own World 3D frame so child branches can attach onto it!
+          // Branch axis in parent frame: (cosT, -sinT*sinR, sinT*cosR)
+          // Branch Y axis (phi=90°):     (0,     cosR,       sinR)
+          // Branch Z axis (phi=0° -> u): (sinT,  cosT*sinR, -cosT*cosR)
+          const bOrigin = toWorld(parent, attachS, 0, 0);
+          const bAx = dirToWorld(parent, cosT, -sinT * sinR, sinT * cosR);
+          const bAy = dirToWorld(parent, 0, cosR, sinR);
+          const bAz = dirToWorld(parent, sinT, cosT * sinR, -cosT * cosR);
+
+          pipes.push({
+            name: `${br.name} (Ø${br.D}, ${br.theta}° → ${parent.isMain ? 'Chính' : parent.name.split(' ')[0] + ' ' + parent.name.split(' ')[1]})`,
+            D: Db, r: rb, sMin: minSHit, sMax: sTop,
+            origin: bOrigin, ax: bAx, ay: bAy, az: bAz,
+            holes: [],
+            cut2D: [...b2Bot, ...b2Top.slice().reverse()],
+            labelPos: [circB / 2, (sTop - minSHit) * 0.65],
+            isMain: false
+          });
+        }
+
+        // Emit 2D flat patterns for all branches (including any holes cut into sub-branches!) + Main Pipe
+        for (let pi = 1; pi < pipes.length; pi++) {
+          const pn = pipes[pi];
+          parts.push({
+            name: pn.name,
+            cuts: [pn.cut2D],
+            bends: [],
+            holes: pn.holes,
+            labels: [{ x: pn.labelPos[0], y: pn.labelPos[1], text: pn.name }]
+          });
+        }
+        const circ1 = Math.PI * D1;
+        const mainCut = [[-Lmain/2, -circ1/2], [Lmain/2, -circ1/2], [Lmain/2, circ1/2], [-Lmain/2, circ1/2]];
+        parts.push({
+          name: `Ống chính Ø${p.D1} (${pipes[0].holes.length} lỗ)`,
+          cuts: [mainCut],
+          bends: [],
+          holes: pipes[0].holes,
+          labels: [{ x: 0, y: circ1*0.38, text: `Ống chính Ø${p.D1} • ${pipes[0].holes.length} lỗ khoét` }]
+        });
+        extraLines.push(`Ống chính Ø${p.D1} × ${Lmain} mm + ${branches.length} nhánh (hỗ trợ nhánh nối vào nhánh phụ)`);
+        extraLines.push(`Bấm chọn nhánh trên 3D để kéo vị trí hoặc xoay góc trực tiếp`);
+      }
+
+      // -----------------------------------------------------------------------
+      // 11. SCREW CONVEYOR FLIGHT / AUGER HELIX
+      // -----------------------------------------------------------------------
+      else if (id === 'auger_flight') {
+        const D = p.D, d = p.d, P = p.P, turns = Math.round(p.turns);
+        if (d >= D - 10) return { error: 'Đường kính trục trong d phải nhỏ hơn đường kính cánh ngoài D.' };
+        const w = (D - d) / 2;
+        const L_out = Math.hypot(Math.PI * D, P);
+        const L_in  = Math.hypot(Math.PI * d, P);
+        const r_dev = (w * L_in) / (L_out - L_in);
+        const R_dev = r_dev + w;
+        const beta = L_out / R_dev; // radians of solid metal
+        const cutAngleDeg = 360 - beta * RAD;
+
+        // 3D Helical Flight + Central Shaft
+        const stepsPerTurn = 36;
+        const totalSteps = stepsPerTurn * turns;
+        const flightQuads = [];
+        const shaftQuads = [];
+        for (let i = 0; i < totalSteps; i++) {
+          const a0 = (2*Math.PI*i)/stepsPerTurn, a1 = (2*Math.PI*(i+1))/stepsPerTurn;
+          const z0 = P * (i / stepsPerTurn), z1 = P * ((i+1) / stepsPerTurn);
+          const in0 = [d/2*Math.cos(a0), d/2*Math.sin(a0), z0];
+          const in1 = [d/2*Math.cos(a1), d/2*Math.sin(a1), z1];
+          const out0 = [D/2*Math.cos(a0), D/2*Math.sin(a0), z0];
+          const out1 = [D/2*Math.cos(a1), D/2*Math.sin(a1), z1];
+          flightQuads.push([in0, out0, out1, in1]);
+        }
+        for (let i = 0; i < 24; i++) {
+          const a0 = (2*Math.PI*i)/24, a1 = (2*Math.PI*(i+1))/24;
+          const hTot = P * turns;
+          shaftQuads.push([
+            [d/2*Math.cos(a0), d/2*Math.sin(a0), 0],
+            [d/2*Math.cos(a1), d/2*Math.sin(a1), 0],
+            [d/2*Math.cos(a1), d/2*Math.sin(a1), hTot],
+            [d/2*Math.cos(a0), d/2*Math.sin(a0), hTot]
+          ]);
+        }
+        meshes3D.push(buildMeshData(flightQuads, [], 0x38bdf8), buildMeshData(shaftQuads, [], 0x64748b));
+
+        // 2D Flat Ring Blank (1 turn)
+        const arcSteps = 64;
+        const startA = (cutAngleDeg * DEG) / 2;
+        const endA = startA + beta;
+        const cut = [];
+        for (let i = 0; i <= arcSteps; i++) {
+          const a = startA + (endA - startA) * (i / arcSteps);
+          cut.push([R_dev * Math.cos(a), R_dev * Math.sin(a)]);
+        }
+        for (let i = arcSteps; i >= 0; i--) {
+          const a = startA + (endA - startA) * (i / arcSteps);
+          cut.push([r_dev * Math.cos(a), r_dev * Math.sin(a)]);
+        }
+        parts.push({
+          name: 'Cánh vít (1 bước)',
+          cuts: [cut],
+          bends: [],
+          holes: [],
+          labels: [{ x: 0, y: 0, text: `ØNgoài=${(2*R_dev).toFixed(1)} | ØTrong=${(2*r_dev).toFixed(1)} | Khuyết=${cutAngleDeg.toFixed(1)}°` }]
+        });
+        extraLines.push(`Đường kính khai triển ngoài: Ø${(2*R_dev).toFixed(1)} mm`);
+        extraLines.push(`Đường kính khai triển trong: Ø${(2*r_dev).toFixed(1)} mm`);
+        extraLines.push(`Góc cắt khuyết: ${cutAngleDeg.toFixed(2)}° (cho 1 bước vít P=${P} mm)`);
+      }
+
+      // -----------------------------------------------------------------------
+      // 12. RAINWATER GUTTER & MITERED CORNER
+      // -----------------------------------------------------------------------
+      else if (id === 'gutter_profile') {
+        const Wb1 = p.Wbot, Wt1 = p.Wtop, H1 = p.H;
+        const Wb2 = p.Wbot2 && p.Wbot2 > 0 ? p.Wbot2 : Wb1;
+        const Wt2 = p.Wtop2 && p.Wtop2 > 0 ? p.Wtop2 : Wt1;
+        const H2  = p.H2 && p.H2 > 0 ? p.H2 : H1;
+        const hasMid = p.Hmid && p.Hmid > 0;
+        const lip = p.lip, L = p.L, miter = p.miter * DEG;
+        const tanM = Math.tan(miter);
+
+        const makeProf = (wb, wt, hh) => {
+          const pr = [];
+          if (lip > 0) pr.push([-wt/2 - lip, hh]);
+          pr.push([-wt/2, hh], [-wb/2, 0], [wb/2, 0], [wt/2, hh]);
+          if (lip > 0) pr.push([wt/2 + lip, hh]);
+          return pr;
+        };
+
+        const prof1 = makeProf(Wb1, Wt1, H1);
+        const prof2 = makeProf(Wb2, Wt2, H2);
+        const profM = makeProf((Wb1+Wb2)/2, (Wt1+Wt2)/2, hasMid ? p.Hmid : (H1+H2)/2);
+        const xMax1 = Math.max(...prof1.map(pt => pt[0]));
+        const xMax2 = Math.max(...prof2.map(pt => pt[0]));
+
+        const sec1 = prof1.map(pt => [pt[0], (xMax1 - pt[0]) * tanM, pt[1]]);
+        const secM = profM.map(pt => [pt[0], L / 2, pt[1]]);
+        const sec2 = prof2.map(pt => [pt[0], L - (xMax2 - pt[0]) * tanM, pt[1]]);
+        for (let i = 0; i < sec1.length; i++) {
+          if (sec2[i][1] - sec1[i][1] < 15) return { error: 'Chiều dài máng L quá ngắn so với góc cắt vát.' };
+        }
+
+        const spans = hasMid
+          ? [{ A: sec1, B: secM, name: 'Máng đoạn 1' }, { A: secM, B: sec2, name: 'Máng đoạn 2' }]
+          : [{ A: sec1, B: sec2, name: 'Phôi máng xối' }];
+
+        spans.forEach((sp, si) => {
+          const quads = [];
+          for (let i = 0; i < sp.A.length - 1; i++) quads.push([sp.A[i], sp.A[i+1], sp.B[i+1], sp.B[i]]);
+          meshes3D.push(buildMeshData(quads, [], si % 2 === 0 ? 0x38bdf8 : 0x0ea5e9));
+
+          const u = unfoldQuadStrip(sp.A, sp.B, 1);
+          parts.push({
+            name: sp.name,
+            cuts: [u.cut],
+            bends: u.bends,
+            holes: [],
+            labels: [{ x: (u.b2[0][0] + u.t2[u.t2.length-1][0])/2, y: (u.b2[0][1] + u.t2[u.t2.length-1][1])/2, text: sp.name }]
+          });
+        });
+        extraLines.push(`Đầu 1: Đáy ${Wb1}/Miệng ${Wt1}/Cao ${H1} → Đầu 2: Đáy ${Wb2}/Miệng ${Wt2}/Cao ${H2} mm`);
+        if (hasMid) extraLines.push(`Chiều cao đoạn giữa tùy chỉnh: ${p.Hmid} mm (chia 2 đoạn nối)`);
+        extraLines.push(`Góc cắt vát 2 đầu: ${p.miter}°`);
+      }
+
+      // -----------------------------------------------------------------------
+      // 13. CENTRIFUGAL FAN VOLUTE / SCROLL HOUSING
+      // -----------------------------------------------------------------------
+      else if (id === 'fan_volute') {
+        const R0 = p.R0, Kexp = p.Kexp, W = p.W, Din = p.Din, Lout = p.Lout;
+        if (Din >= 2 * R0 + Kexp * 0.6) return { error: 'Đường kính miệng hút quá lớn so với bán kính vỏ quạt.' };
+        const steps = 48;
+        const spiral = [];
+        let scrollLen = 0;
+        for (let i = 0; i <= steps; i++) {
+          const th = (2 * Math.PI * i) / steps;
+          const r = R0 + (Kexp / (2 * Math.PI)) * th;
+          const pt = [r * Math.cos(th), r * Math.sin(th)];
+          if (i > 0) scrollLen += dist2(spiral[i-1], pt);
+          spiral.push(pt);
+        }
+        // Discharge outlet tangent from end of spiral (at th = 2pi -> x = R0+Kexp, y = 0, going +Y)
+        const rEnd = R0 + Kexp;
+        const pOut1 = [rEnd, Lout];
+        const pOut2 = [R0, Lout];
+        const sideContour = [...spiral, pOut1, pOut2];
+        const totalStripLen = scrollLen + Lout;
+
+        // Inlet hole circle
+        const inletHole = [];
+        for (let i = 0; i < 36; i++) {
+          const a = (2 * Math.PI * i) / 36;
+          inletHole.push([(Din/2)*Math.cos(a), (Din/2)*Math.sin(a)]);
+        }
+
+        // 3D mesh: wrapper strip + front/back plates
+        const wrapQuads = [];
+        const fullWall = [...spiral, pOut1];
+        for (let i = 0; i < fullWall.length - 1; i++) {
+          const a = fullWall[i], b = fullWall[i+1];
+          wrapQuads.push([[a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], W], [a[0], a[1], W]]);
+        }
+        // Front & back faces (fan from center, leaving inlet visual)
+        const plateTris = [];
+        const rIn = Din / 2;
+        for (let i = 0; i < spiral.length - 1; i++) {
+          const a = spiral[i], b = spiral[i+1];
+          const a0 = (2*Math.PI*i)/steps, a1 = (2*Math.PI*(i+1))/steps;
+          const h0 = [rIn*Math.cos(a0), rIn*Math.sin(a0)];
+          const h1 = [rIn*Math.cos(a1), rIn*Math.sin(a1)];
+          // Back plate (solid fan)
+          plateTris.push([[0,0,0], [b[0],b[1],0], [a[0],a[1],0]]);
+          // Front plate (ring around inlet)
+          plateTris.push([[h0[0],h0[1],W], [a[0],a[1],W], [b[0],b[1],W]]);
+          plateTris.push([[h0[0],h0[1],W], [b[0],b[1],W], [h1[0],h1[1],W]]);
+        }
+        // Outlet cheek triangles
+        plateTris.push(
+          [[R0,0,0], [rEnd,0,0], [rEnd,Lout,0]], [[R0,0,0], [rEnd,Lout,0], [R0,Lout,0]],
+          [[R0,0,W], [rEnd,Lout,W], [rEnd,0,W]], [[R0,0,W], [R0,Lout,W], [rEnd,Lout,W]]
+        );
+        meshes3D.push(buildMeshData(wrapQuads, [], 0x38bdf8), buildMeshData([], plateTris, 0x0ea5e9));
+
+        // 2D Parts: (1) Inlet Side Plate, (2) Back Plate, (3) Wrapper Strip
+        const stripBends = [];
+        let acc = 0;
+        for (let i = 1; i <= steps; i++) {
+          acc += dist2(spiral[i-1], spiral[i]);
+          if (i % 6 === 0) stripBends.push({ pts: [[acc, 0], [acc, W]], label: `${Math.round(i*360/steps)}°` });
+        }
+        parts.push(
+          { name: 'Má hút (có lỗ hút)', cuts: [sideContour], bends: [], holes: [inletHole], labels: [{ x: 0, y: -R0*0.6, text: `Má hút (Ø${Din})` }] },
+          { name: 'Má sau (động cơ)', cuts: [sideContour], bends: [], holes: [], labels: [{ x: 0, y: 0, text: 'Má sau (kín)' }] },
+          { name: 'Dải bọc thân vỏ', cuts: [[[0,0],[totalStripLen,0],[totalStripLen,W],[0,W]]], bends: stripBends, holes: [], labels: [{ x: totalStripLen/2, y: W/2, text: `Dải bọc ${totalStripLen.toFixed(1)} × ${W} mm` }] }
+        );
+        extraLines.push(`Tổng chiều dài dải bọc thân vỏ: ${totalStripLen.toFixed(1)} mm × rộng ${W} mm`);
+        extraLines.push(`Họng thổi: ${(rEnd - R0).toFixed(1)} × ${W} mm | Miệng hút Ø${Din} mm`);
+      }
+
+      // -----------------------------------------------------------------------
+      // 14. SEGMENTED SPHERE / TANK DOME GORE
+      // -----------------------------------------------------------------------
+      else if (id === 'dome_gore') {
+        const D = adjDia(p.D, t, mode), N = Math.round(p.N), phiMax = p.phiMax * DEG, dCap = p.dCap;
+        const R = D / 2;
+        if (dCap >= D * Math.sin(phiMax) - 20) return { error: 'Đường kính nắp đỉnh quá lớn so với chỏm cầu.' };
+        const phiMin = dCap > 1 ? Math.asin(Math.min(0.99, dCap / D)) : 0;
+        const latSteps = 18;
+
+        // 3D Dome Gores
+        for (let k = 0; k < N; k++) {
+          const a0 = (2*Math.PI*k)/N, a1 = (2*Math.PI*(k+1))/N;
+          const quads = [];
+          for (let i = 0; i < latSteps; i++) {
+            const f0 = phiMin + (phiMax - phiMin) * (i / latSteps);
+            const f1 = phiMin + (phiMax - phiMin) * ((i + 1) / latSteps);
+            const pt = (f, a) => [R*Math.sin(f)*Math.cos(a), R*Math.sin(f)*Math.sin(a), R*Math.cos(f)];
+            quads.push([pt(f0, a0), pt(f0, a1), pt(f1, a1), pt(f1, a0)]);
+          }
+          meshes3D.push(buildMeshData(quads, [], k % 2 === 0 ? 0x38bdf8 : 0x0ea5e9));
+        }
+
+        // 2D Gore Petal (1 of N)
+        const left = [], right = [];
+        for (let i = 0; i <= latSteps; i++) {
+          const f = phiMin + (phiMax - phiMin) * (i / latSteps);
+          const y = R * (phiMax - f);
+          const hw = R * Math.sin(f) * (Math.PI / N);
+          left.push([-hw, y]);
+          right.push([hw, y]);
+        }
+        const goreCut = [...left, ...right.slice().reverse()];
+        parts.push({
+          name: `Múi chỏm cầu (×${N} múi)`,
+          cuts: [goreCut],
+          bends: [{ pts: [[0, 0], [0, R * (phiMax - phiMin)]], label: 'Tâm múi' }],
+          holes: [],
+          labels: [{ x: 0, y: R*(phiMax-phiMin)*0.45, text: `Cắt ${N} múi giống nhau` }]
+        });
+        if (dCap > 5) {
+          const capPts = [];
+          const rCapArc = R * phiMin; // arc radius on sphere
+          for (let i = 0; i < 36; i++) {
+            const a = (2*Math.PI*i)/36;
+            capPts.push([rCapArc*Math.cos(a), rCapArc*Math.sin(a)]);
+          }
+          parts.push({ name: 'Nắp đỉnh cầu', cuts: [capPts], bends: [], holes: [], labels: [{ x: 0, y: 0, text: `Nắp đỉnh Ø${(2*rCapArc).toFixed(1)}` }] });
+        }
+        extraLines.push(`Chiều dài cung mỗi múi: ${(R*(phiMax - phiMin)).toFixed(1)} mm | Số múi: ${N}`);
+      }
+
+      // -----------------------------------------------------------------------
+      // PACK ALL 2D PARTS CLEANLY (STANDARD OR TRUE-SHAPE NESTING) & STATS
+      // -----------------------------------------------------------------------
+      let totalW = 0, maxH = 0;
+      let packedParts = parts;
+
+      if (state.nest2D && parts.length > 1) {
+        const nested = nestPartsTrueShape(parts, 6, 0);
+        packedParts = nested.parts;
+        totalW = nested.w;
+        maxH = nested.h;
+      } else {
+        let curX = 0;
+        const gap = 28;
+        parts.forEach((part, idx) => {
+          const dim = normalizePart(part);
+          part.markIdx = idx + 1;
+          const cell = Math.max(2.5, Math.min(8, Math.max(dim.w, dim.h) / 70));
+          const mk = buildPartMask(part, cell, 4);
+          part.markPos = [mk.labelPos[0] + (idx > 0 ? curX : 0), mk.labelPos[1]];
+          if (idx > 0) translatePart(part, curX, 0);
+          curX += dim.w + gap;
+          if (dim.h > maxH) maxH = dim.h;
+        });
+        totalW = Math.max(0, curX - gap);
+      }
+
+      let totalAreaMm2 = 0;
+      let totalCutMm = 0;
+      const coordsTable = [];
+
+      packedParts.forEach((part) => {
+        part.cuts.forEach(c => {
+          totalAreaMm2 += polyArea(c);
+          totalCutMm += polyPerimeter(c, true);
+        });
+        (part.holes || []).forEach(h => {
+          totalAreaMm2 -= polyArea(h);
+          totalCutMm += polyPerimeter(h, true);
+        });
+
+        const mainCut = part.cuts[0] || [];
+        const step = Math.max(1, Math.floor(mainCut.length / 20));
+        for (let i = 0; i < mainCut.length; i += step) {
+          coordsTable.push({
+            part: `#${part.markIdx} ${part.name}`,
+            x: mainCut[i][0],
+            y: mainCut[i][1]
+          });
+        }
+      });
+      const areaM2 = Math.max(0, totalAreaMm2) / 1e6;
+      const mat = MATERIALS[state.material];
+      const weightKg = areaM2 * t * mat.density; // (m² * mm * g/cm³ = kg)
+
+      return {
+        parts2D: packedParts,
+        meshes3D,
+        bbox: { w: totalW, h: maxH },
+        stats: { areaM2, totalCutMm, weightKg, partsCount: parts.length },
+        extraLines,
+        coordsTable,
+        error: null
+      };
+    }
+
+    // =========================================================================
+    // 5. 3D VIEWER (THREE.JS + CUSTOM ORBIT/PAN/ZOOM CONTROLLER)
+    // =========================================================================
+    let scene, camera, renderer, modelGroup, axesHelper;
+    const camCtrl = {
+      theta: Math.PI / 4,
+      phi: Math.PI / 3,
+      radius: 900,
+      target: new THREE.Vector3(0, 120, 0),
+      dragging: false,
+      panning: false,
+      lastX: 0,
+      lastY: 0
+    };
+
+    function init3D() {
+      const container = document.getElementById('three-container');
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(42, container.clientWidth / Math.max(1, container.clientHeight), 1, 50000);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      container.appendChild(renderer.domElement);
+
+      // Lights
+      scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+      const d1 = new THREE.DirectionalLight(0xffffff, 0.85);
+      d1.position.set(600, 900, 700);
+      scene.add(d1);
+      const d2 = new THREE.DirectionalLight(0x93c5fd, 0.45);
+      d2.position.set(-600, -300, -500);
+      scene.add(d2);
+
+      // Grid & Axes
+      const grid = new THREE.GridHelper(1600, 24, 0x334155, 0x1e293b);
+      grid.name = 'floorGrid';
+      scene.add(grid);
+
+      axesHelper = new THREE.AxesHelper(220);
+      scene.add(axesHelper);
+
+      modelGroup = new THREE.Group();
+      scene.add(modelGroup);
+
+      // Pointer Controls (Mouse + Middle-Click Pan + Touch)
+      const dom = renderer.domElement;
+      dom.addEventListener('contextmenu', e => e.preventDefault());
+      dom.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
+      dom.addEventListener('auxclick', e => { if (e.button === 1) e.preventDefault(); });
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+      let downX = 0, downY = 0;
+
+      dom.addEventListener('pointerdown', e => {
+        if (e.button === 1) e.preventDefault();
+        dom.setPointerCapture(e.pointerId);
+        camCtrl.dragging = true;
+        camCtrl.panning = (e.button === 1 || e.button === 2 || e.shiftKey);
+        camCtrl.branchManip = (e.button === 0 && !e.shiftKey && state.shapeId === 'pipe_tee' && (state.branchDragMode !== 'orbit' || e.altKey));
+        camCtrl.lastX = e.clientX;
+        camCtrl.lastY = e.clientY;
+        downX = e.clientX; downY = e.clientY;
+      });
+      dom.addEventListener('pointermove', e => {
+        if (!camCtrl.dragging) return;
+        const dx = e.clientX - camCtrl.lastX;
+        const dy = e.clientY - camCtrl.lastY;
+        camCtrl.lastX = e.clientX;
+        camCtrl.lastY = e.clientY;
+
+        if (camCtrl.branchManip && state.shapeId === 'pipe_tee') {
+          const bIdx = state.selectedBranchIdx;
+          const isPrimary = (bIdx === 0);
+          const target = isPrimary ? state.params.pipe_tee : state.extraBranches[bIdx - 1];
+          if (target) {
+            if (state.branchDragMode === 'move' || (state.branchDragMode === 'orbit' && e.altKey)) {
+              const posKey = isPrimary ? 'pos1' : 'posX';
+              const rotKey = isPrimary ? 'rot1' : 'rot';
+              target[posKey] = Math.round((Number(target[posKey]) || 0) + dx * 1.6);
+              target[rotKey] = ((Math.round((Number(target[rotKey]) || 0) + dy * 0.8) % 360) + 360) % 360;
+            } else if (state.branchDragMode === 'rotate') {
+              const thKey = 'theta';
+              const rotKey = isPrimary ? 'rot1' : 'rot';
+              target[thKey] = Math.max(30, Math.min(150, Math.round((Number(target[thKey]) || 90) - dx * 0.5)));
+              target[rotKey] = ((Math.round((Number(target[rotKey]) || 0) + dy * 0.8) % 360) + 360) % 360;
+            }
+            syncBranchInputs();
+            recalculate(false);
+          }
+          return;
+        }
+
+        if (camCtrl.panning) {
+          const panScale = camCtrl.radius * 0.0014;
+          const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+          const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+          camCtrl.target.addScaledVector(right, -dx * panScale);
+          camCtrl.target.addScaledVector(up, dy * panScale);
+        } else {
+          // Natural CAD orbit: drag right rotates model right, drag down tilts model down
+          camCtrl.theta += dx * 0.008;
+          camCtrl.phi = Math.max(0.05, Math.min(Math.PI - 0.05, camCtrl.phi - dy * 0.008));
+        }
+        updateCamera3D();
+      });
+      dom.addEventListener('pointerup', e => {
+        const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+        camCtrl.dragging = false;
+        camCtrl.branchManip = false;
+        // Click-to-select a branch directly on the 3D model
+        if (moved < 5 && e.button === 0 && state.shapeId === 'pipe_tee') {
+          const rect = dom.getBoundingClientRect();
+          pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointerNDC, camera);
+          const hits = raycaster.intersectObjects(modelGroup.children, false);
+          for (const h of hits) {
+            if (typeof h.object.userData.branchIdx === 'number' && h.object.userData.branchIdx >= 0) {
+              state.selectedBranchIdx = h.object.userData.branchIdx;
+              renderExtraBranchesUI();
+              recalculate(false);
+              showToast(`Đã chọn Nhánh ${state.selectedBranchIdx + 1} — dùng nút "Kéo vị trí" hoặc "Xoay góc" để chỉnh trên 3D.`, 'info');
+              break;
+            }
+          }
+        }
+      });
+      dom.addEventListener('wheel', e => {
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 1.12 : 0.89;
+        camCtrl.radius = Math.max(80, Math.min(25000, camCtrl.radius * factor));
+        updateCamera3D();
+      }, { passive: false });
+
+      updateCamera3D();
+      animate3D();
+    }
+
+    function updateCamera3D() {
+      const sinP = Math.sin(camCtrl.phi);
+      camera.position.set(
+        camCtrl.target.x + camCtrl.radius * sinP * Math.cos(camCtrl.theta),
+        camCtrl.target.y + camCtrl.radius * Math.cos(camCtrl.phi),
+        camCtrl.target.z + camCtrl.radius * sinP * Math.sin(camCtrl.theta)
+      );
+      camera.lookAt(camCtrl.target);
+    }
+
+    function setCameraPreset(preset) {
+      if (preset === 'iso')   { camCtrl.theta = Math.PI / 4; camCtrl.phi = Math.PI / 3; }
+      if (preset === 'front') { camCtrl.theta = Math.PI / 2; camCtrl.phi = Math.PI / 2; }
+      if (preset === 'top')   { camCtrl.theta = Math.PI / 2; camCtrl.phi = 0.06; }
+      if (preset === 'side')  { camCtrl.theta = 0;           camCtrl.phi = Math.PI / 2; }
+      updateCamera3D();
+    }
+
+    function render3DModel(result) {
+      while (modelGroup.children.length > 0) {
+        const obj = modelGroup.children.pop();
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) obj.material.dispose();
+      }
+      if (!result || result.error) return;
+
+      const box = new THREE.Box3();
+      result.meshes3D.forEach(m => {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(m.positions, 3));
+        geo.computeVertexNormals();
+        const mat = new THREE.MeshStandardMaterial({
+          color: m.color,
+          metalness: 0.42,
+          roughness: 0.35,
+          side: THREE.DoubleSide,
+          wireframe: state.showWireframe,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        if (typeof m.branchIdx === 'number') mesh.userData.branchIdx = m.branchIdx;
+        modelGroup.add(mesh);
+        box.expandByObject(mesh);
+
+        if (m.rimPositions && m.rimPositions.length > 0) {
+          const rGeo = new THREE.BufferGeometry();
+          rGeo.setAttribute('position', new THREE.Float32BufferAttribute(m.rimPositions, 3));
+          rGeo.computeVertexNormals();
+          const rMat = new THREE.MeshStandardMaterial({
+            color: 0xf8fafc,
+            metalness: 0.6,
+            roughness: 0.25,
+            side: THREE.DoubleSide,
+            wireframe: state.showWireframe
+          });
+          modelGroup.add(new THREE.Mesh(rGeo, rMat));
+        }
+
+        if (state.showEdges && m.edgePairs.length > 0) {
+          const eGeo = new THREE.BufferGeometry();
+          eGeo.setAttribute('position', new THREE.Float32BufferAttribute(m.edgePairs, 3));
+          const eMat = new THREE.LineBasicMaterial({ color: state.dark ? 0xe0f2fe : 0x0f172a, transparent: true, opacity: 0.45 });
+          modelGroup.add(new THREE.LineSegments(eGeo, eMat));
+        }
+      });
+
+      // Center camera target & auto-fit distance on shape switch
+      if (!box.isEmpty()) {
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z, 100);
+        camCtrl.target.copy(center);
+        if (render3DModel._lastShape !== state.shapeId) {
+          camCtrl.radius = maxDim * 2.1;
+          render3DModel._lastShape = state.shapeId;
+        }
+        axesHelper.scale.setScalar(maxDim / 350);
+        axesHelper.visible = state.showAxes;
+        updateCamera3D();
+      }
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 6. 2D FLAT PATTERN VIEWPORT (CANVAS + ZOOM/PAN/DIMENSIONS)
+    // =========================================================================
+    const view2D = { scale: 1, ox: 40, oy: 40, dragging: false, lastX: 0, lastY: 0 };
+    const canvas2D = document.getElementById('canvas-2d');
+    const ctx2D = canvas2D.getContext('2d');
+
+    function resizeViewports() {
+      // 3D
+      const c3 = document.getElementById('three-container');
+      if (renderer && c3.clientWidth > 0 && c3.clientHeight > 0) {
+        camera.aspect = c3.clientWidth / c3.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(c3.clientWidth, c3.clientHeight);
+      }
+      // 2D
+      const c2 = document.getElementById('canvas2d-wrap');
+      if (c2.clientWidth > 0 && c2.clientHeight > 0) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas2D.width = c2.clientWidth * dpr;
+        canvas2D.height = c2.clientHeight * dpr;
+        ctx2D.setTransform(dpr, 0, 0, dpr, 0, 0);
+        draw2D();
+      }
+    }
+
+    function fit2D() {
+      const wrap = document.getElementById('canvas2d-wrap');
+      const res = state.result;
+      if (!res || res.error || !wrap.clientWidth || !wrap.clientHeight) return;
+      const pad = 56;
+      const bw = Math.max(res.bbox.w, 10);
+      const bh = Math.max(res.bbox.h, 10);
+      const sx = (wrap.clientWidth - pad * 2) / bw;
+      const sy = (wrap.clientHeight - pad * 2) / bh;
+      view2D.scale = Math.min(sx, sy);
+      view2D.ox = (wrap.clientWidth - bw * view2D.scale) / 2;
+      view2D.oy = (wrap.clientHeight + bh * view2D.scale) / 2;
+      draw2D();
+    }
+
+    function draw2D(targetCtx = ctx2D, width = null, height = null, printMode = false) {
+      const wrap = document.getElementById('canvas2d-wrap');
+      const W = width || wrap.clientWidth;
+      const H = height || wrap.clientHeight;
+      if (!W || !H) return;
+
+      targetCtx.clearRect(0, 0, W, H);
+      if (printMode) {
+        targetCtx.fillStyle = '#ffffff';
+        targetCtx.fillRect(0, 0, W, H);
+      }
+      const res = state.result;
+      if (!res || res.error) return;
+
+      let sc = view2D.scale, ox = view2D.ox, oy = view2D.oy;
+      if (printMode) {
+        const pad = 36;
+        sc = Math.min((W - pad*2) / Math.max(res.bbox.w, 10), (H - pad*2) / Math.max(res.bbox.h, 10));
+        ox = (W - res.bbox.w * sc) / 2;
+        oy = (H + res.bbox.h * sc) / 2;
+      }
+
+      const toX = x => ox + x * sc;
+      const toY = y => oy - y * sc;
+
+      const isLight = printMode || !state.dark;
+      const cutColor  = isLight ? '#0f172a' : '#34d399';
+      const fillColor = isLight ? 'rgba(14, 165, 233, 0.08)' : 'rgba(56, 189, 248, 0.10)';
+      const bendColor = isLight ? '#d97706' : '#fbbf24';
+      const holeColor = isLight ? '#dc2626' : '#fb7185';
+      const dimColor  = isLight ? '#0284c7' : '#38bdf8';
+
+      // Draw each part
+      res.parts2D.forEach(part => {
+        // Fill + Cut contour
+        part.cuts.forEach(pts => {
+          if (pts.length < 2) return;
+          targetCtx.beginPath();
+          targetCtx.moveTo(toX(pts[0][0]), toY(pts[0][1]));
+          for (let i = 1; i < pts.length; i++) targetCtx.lineTo(toX(pts[i][0]), toY(pts[i][1]));
+          targetCtx.closePath();
+          targetCtx.fillStyle = fillColor;
+          targetCtx.fill();
+          targetCtx.strokeStyle = cutColor;
+          targetCtx.lineWidth = printMode ? 1.8 : 2;
+          targetCtx.setLineDash([]);
+          targetCtx.stroke();
+        });
+
+        // Holes
+        (part.holes || []).forEach(pts => {
+          if (pts.length < 3) return;
+          targetCtx.beginPath();
+          targetCtx.moveTo(toX(pts[0][0]), toY(pts[0][1]));
+          for (let i = 1; i < pts.length; i++) targetCtx.lineTo(toX(pts[i][0]), toY(pts[i][1]));
+          targetCtx.closePath();
+          targetCtx.fillStyle = isLight ? '#ffffff' : '#0b1120';
+          targetCtx.fill();
+          targetCtx.strokeStyle = holeColor;
+          targetCtx.lineWidth = 1.8;
+          targetCtx.setLineDash([]);
+          targetCtx.stroke();
+        });
+
+        // Bend / generator lines
+        (part.bends || []).forEach(b => {
+          if (b.pts.length < 2) return;
+          targetCtx.beginPath();
+          targetCtx.moveTo(toX(b.pts[0][0]), toY(b.pts[0][1]));
+          for (let i = 1; i < b.pts.length; i++) targetCtx.lineTo(toX(b.pts[i][0]), toY(b.pts[i][1]));
+          targetCtx.strokeStyle = bendColor;
+          targetCtx.lineWidth = 1.2;
+          targetCtx.setLineDash([6, 4]);
+          targetCtx.stroke();
+          targetCtx.setLineDash([]);
+
+          if (b.label && (state.showDims || printMode)) {
+            const mx = (toX(b.pts[0][0]) + toX(b.pts[1][0])) / 2;
+            const my = (toY(b.pts[0][1]) + toY(b.pts[1][1])) / 2;
+            targetCtx.fillStyle = bendColor;
+            targetCtx.font = '600 10px JetBrains Mono, monospace';
+            targetCtx.textAlign = 'center';
+            targetCtx.fillText(b.label, mx, my - 4);
+          }
+        });
+
+        // Part Markings & Labels
+        if (state.showDims || printMode) {
+          if (part.markPos && res.parts2D.length > 1) {
+            targetCtx.fillStyle = isLight ? '#0369a1' : '#38bdf8';
+            targetCtx.font = 'bold 11px JetBrains Mono, monospace';
+            targetCtx.textAlign = 'center';
+            targetCtx.fillText(`#${part.markIdx}`, toX(part.markPos[0]), toY(part.markPos[1]) + 4);
+          } else {
+            (part.labels || []).forEach(lb => {
+              targetCtx.fillStyle = isLight ? '#334155' : '#e2e8f0';
+              targetCtx.font = '600 11px Inter, sans-serif';
+              targetCtx.textAlign = 'center';
+              targetCtx.fillText(lb.text, toX(lb.x), toY(lb.y));
+            });
+          }
+        }
+      });
+
+      // Overall Bounding Box Dimensions
+      if (state.showDims || printMode) {
+        const x0 = toX(0), x1 = toX(res.bbox.w);
+        const y0 = toY(0), y1 = toY(res.bbox.h);
+        targetCtx.strokeStyle = dimColor;
+        targetCtx.fillStyle = dimColor;
+        targetCtx.lineWidth = 1;
+        targetCtx.setLineDash([3, 3]);
+        targetCtx.strokeRect(x0, y1, x1 - x0, y0 - y1);
+        targetCtx.setLineDash([]);
+
+        targetCtx.font = '600 11px JetBrains Mono, monospace';
+        // Bottom width dim
+        targetCtx.textAlign = 'center';
+        targetCtx.fillText(`W = ${res.bbox.w.toFixed(1)} mm`, (x0 + x1) / 2, y0 + 18);
+        // Left height dim
+        targetCtx.save();
+        targetCtx.translate(x0 - 14, (y0 + y1) / 2);
+        targetCtx.rotate(-Math.PI / 2);
+        targetCtx.fillText(`H = ${res.bbox.h.toFixed(1)} mm`, 0, 0);
+        targetCtx.restore();
+      }
+    }
+
+    function init2DControls() {
+      const wrap = document.getElementById('canvas2d-wrap');
+      wrap.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
+      wrap.addEventListener('pointerdown', e => {
+        if (e.button === 1) e.preventDefault();
+        wrap.setPointerCapture(e.pointerId);
+        view2D.dragging = true;
+        view2D.lastX = e.clientX;
+        view2D.lastY = e.clientY;
+      });
+      wrap.addEventListener('pointermove', e => {
+        const rect = wrap.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        const wx = (mx - view2D.ox) / view2D.scale;
+        const wy = (view2D.oy - my) / view2D.scale;
+        document.getElementById('cursor-coords').textContent = `X: ${wx.toFixed(1)}, Y: ${wy.toFixed(1)} mm`;
+
+        if (!view2D.dragging) return;
+        view2D.ox += e.clientX - view2D.lastX;
+        view2D.oy += e.clientY - view2D.lastY;
+        view2D.lastX = e.clientX;
+        view2D.lastY = e.clientY;
+        draw2D();
+      });
+      wrap.addEventListener('pointerup', () => { view2D.dragging = false; });
+      wrap.addEventListener('wheel', e => {
+        e.preventDefault();
+        const rect = wrap.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        const factor = e.deltaY > 0 ? 0.88 : 1.14;
+        const newScale = Math.max(0.02, Math.min(20, view2D.scale * factor));
+        view2D.ox = mx - (mx - view2D.ox) * (newScale / view2D.scale);
+        view2D.oy = my - (my - view2D.oy) * (newScale / view2D.scale);
+        view2D.scale = newScale;
+        draw2D();
+      }, { passive: false });
+    }
+
+    // =========================================================================
+    // 7. EXPORTERS: AUTOCAD DXF (1:1 mm), PDF DRAWING, PDF TILED 1:1, PRINT
+    // =========================================================================
+    function exportDXF() {
+      const res = state.result;
+      if (!res || res.error) return showToast('Không thể xuất DXF khi thông số đang lỗi.', 'error');
+
+      const maxX = Math.max(10, res.bbox.w).toFixed(4);
+      const maxY = Math.max(10, res.bbox.h).toFixed(4);
+
+      // 100% Spec-Compliant AutoCAD R12 (AC1009) DXF — opens cleanly in AutoCAD, LT, Inventor, SolidWorks & CNC
+      const lines = [
+        '0','SECTION','2','HEADER',
+        '9','$ACADVER','1','AC1009',
+        '9','$MEASUREMENT','70','1',
+        '9','$EXTMIN','10','0.0','20','0.0','30','0.0',
+        '9','$EXTMAX','10',maxX,'20',maxY,'30','0.0',
+        '0','ENDSEC',
+        '0','SECTION','2','TABLES',
+        '0','TABLE','2','LTYPE','70','2',
+        '0','LTYPE','2','CONTINUOUS','70','0','3','Solid line','72','65','73','0','40','0.0',
+        '0','LTYPE','2','DASHED','70','0','3','Dashed __ __','72','65','73','2','40','12.0','49','8.0','49','-4.0',
+        '0','ENDTAB',
+        '0','TABLE','2','LAYER','70','4',
+        '0','LAYER','2','CUT','70','0','62','3','6','CONTINUOUS',
+        '0','LAYER','2','BEND','70','0','62','2','6','DASHED',
+        '0','LAYER','2','HOLE','70','0','62','1','6','CONTINUOUS',
+        '0','LAYER','2','DIM_TEXT','70','0','62','4','6','CONTINUOUS',
+        '0','ENDTAB',
+        '0','ENDSEC',
+        '0','SECTION','2','ENTITIES'
+      ];
+
+      // R12 POLYLINE + VERTEX + SEQEND (never rejected by AutoCAD, unlike bare LWPOLYLINE)
+      const addPolylineR12 = (pts, layer, closed = true) => {
+        if (!pts || pts.length < 2) return;
+        lines.push('0','POLYLINE','8',layer,'66','1','10','0.0','20','0.0','30','0.0','70',closed ? '1' : '0');
+        pts.forEach(pt => {
+          const x = Number.isFinite(pt[0]) ? pt[0].toFixed(4) : '0.0000';
+          const y = Number.isFinite(pt[1]) ? pt[1].toFixed(4) : '0.0000';
+          lines.push('0','VERTEX','8',layer,'10',x,'20',y,'30','0.0');
+        });
+        lines.push('0','SEQEND','8',layer);
+      };
+
+      const addLineR12 = (p1, p2, layer) => {
+        lines.push(
+          '0','LINE','8',layer,
+          '10',p1[0].toFixed(4),'20',p1[1].toFixed(4),'30','0.0',
+          '11',p2[0].toFixed(4),'21',p2[1].toFixed(4),'31','0.0'
+        );
+      };
+
+      const addTextR12 = (x, y, text, height = 8, layer = 'DIM_TEXT') => {
+        const ascii = String(text)
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+          .replace(/°/g, ' deg').replace(/Ø/g, 'D=').replace(/×/g, 'x')
+          .replace(/[^\x20-\x7E]/g, ' ');
+        lines.push('0','TEXT','8',layer,'10',x.toFixed(3),'20',y.toFixed(3),'30','0.0','40',height.toFixed(2),'1',ascii);
+      };
+
+      res.parts2D.forEach(part => {
+        part.cuts.forEach(c => addPolylineR12(c, 'CUT', true));
+        (part.holes || []).forEach(h => addPolylineR12(h, 'HOLE', true));
+        (part.bends || []).forEach(b => {
+          if (b.pts && b.pts.length === 2) addLineR12(b.pts[0], b.pts[1], 'BEND');
+          else addPolylineR12(b.pts, 'BEND', false);
+        });
+        if (part.markPos) {
+          addTextR12(part.markPos[0], part.markPos[1], `#${part.markIdx} ${part.name}`, Math.max(5, Math.min(14, res.bbox.h * 0.025)));
+        } else {
+          (part.labels || []).forEach(lb => addTextR12(lb.x, lb.y, lb.text, Math.max(6, Math.min(18, res.bbox.h * 0.03))));
+        }
+      });
+
+      lines.push('0','ENDSEC','0','EOF','');
+      const blob = new Blob([lines.join('\r\n')], { type: 'application/dxf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `KhaiTrien_${state.shapeId}_R12_1to1.dxf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất file AutoCAD R12 DXF chuẩn 1:1 (Layers: CUT, BEND, HOLE, DIM_TEXT).', 'success');
+    }
+
+    function renderOffscreen2DImage(w = 1200, h = 720) {
+      const off = document.createElement('canvas');
+      off.width = w; off.height = h;
+      const octx = off.getContext('2d');
+      draw2D(octx, w, h, true);
+      return off.toDataURL('image/png');
+    }
+
+    function exportPDF() {
+      const res = state.result;
+      if (!res || res.error) return showToast('Không thể xuất PDF khi thông số đang lỗi.', 'error');
+      if (!window.jspdf || !window.jspdf.jsPDF) return showToast('Thư viện jsPDF chưa sẵn sàng.', 'error');
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const shapeDef = SHAPES.find(s => s.id === state.shapeId);
+      const ascii = str => String(str).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/°/g, ' deg').replace(/Ø/g, 'D=').replace(/×/g, 'x');
+
+      // Border & Title Block
+      doc.setDrawColor(30, 41, 59);
+      doc.setLineWidth(0.6);
+      doc.rect(8, 8, 281, 194);
+      doc.setFillColor(15, 23, 42);
+      doc.rect(8, 8, 281, 14, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(12);
+      doc.text(ascii(`BAN VE KHAI TRIEN TOLE: ${shapeDef.name.toUpperCase()}`), 12, 17);
+      doc.setFontSize(8.5);
+      doc.text(ascii(`Don vi: mm | Vat lieu: ${MATERIALS[state.material].name} | Day: ${state.thickness}mm`), 195, 17);
+
+      // 3D Image
+      renderer.render(scene, camera);
+      const img3D = renderer.domElement.toDataURL('image/png');
+      doc.setDrawColor(148, 163, 184);
+      doc.setLineWidth(0.3);
+      doc.rect(12, 26, 92, 96);
+      doc.setTextColor(30, 41, 59);
+      doc.setFontSize(9);
+      doc.text('HINH CHIEU 3D TRUC DO', 15, 32);
+      doc.addImage(img3D, 'PNG', 14, 34, 88, 85);
+
+      // 2D Image
+      const img2D = renderOffscreen2DImage(1200, 760);
+      doc.rect(108, 26, 177, 128);
+      doc.text('BAN VE 2D KHAI TRIEN PHANG (CUT / BEND / HOLE)', 111, 32);
+      doc.addImage(img2D, 'PNG', 110, 34, 173, 117);
+
+      // Params & Stats box
+      doc.rect(12, 126, 92, 72);
+      doc.setFontSize(9);
+      doc.text('THONG SO & THONG KE PHOI', 15, 132);
+      doc.setFontSize(8);
+      let y = 139;
+      shapeDef.params.forEach(pd => {
+        doc.text(ascii(`${pd.label}: ${state.params[state.shapeId][pd.k]}`), 15, y);
+        y += 4.8;
+      });
+      y += 2;
+      doc.setFontSize(8.2);
+      doc.text(ascii(`Kho phoi bao: ${res.bbox.w.toFixed(1)} x ${res.bbox.h.toFixed(1)} mm`), 15, y); y += 5;
+      doc.text(ascii(`Dien tich ton: ${res.stats.areaM2.toFixed(3)} m2`), 15, y); y += 5;
+      doc.text(ascii(`Chieu dai cat: ${(res.stats.totalCutMm/1000).toFixed(2)} m`), 15, y); y += 5;
+      doc.text(ascii(`Khoi luong uoc tinh: ${res.stats.weightKg.toFixed(2)} kg`), 15, y);
+
+      // Footer notes
+      doc.rect(108, 158, 177, 40);
+      doc.setFontSize(8.5);
+      doc.text('GHI CHU KY THUAT:', 111, 164);
+      doc.setFontSize(8);
+      let ny = 170;
+      res.extraLines.forEach(line => {
+        doc.text(ascii(`- ${line}`), 111, ny);
+        ny += 5.5;
+      });
+      doc.text(ascii(`Ngay tao: ${new Date().toLocaleDateString('vi-VN')} | Khai Trien Tole Pro`), 111, 194);
+
+      doc.save(`BanVe_${state.shapeId}.pdf`);
+      showToast('Đã xuất bản vẽ kỹ thuật PDF khổ A4.', 'success');
+    }
+
+    // Tiled 1:1 Preview & Paper Optimization State
+    const tiledState = { angle: 0, orient: 'portrait', margin: 15, skipBlank: true, nest: true, gap: 6, mark: true, prefix: '#' };
+
+    function getRotatedPattern(res, angleDeg, useNest = false, gapMm = 6, targetWidthMm = 0) {
+      let sourceParts = res.parts2D;
+      if (useNest && res.parts2D.length > 1) {
+        const nested = nestPartsTrueShape(res.parts2D, gapMm, targetWidthMm);
+        sourceParts = nested.parts;
+      }
+
+      const rad = angleDeg * DEG;
+      const cosA = Math.cos(rad), sinA = Math.sin(rad);
+      const rotPt = pt => [pt[0] * cosA - pt[1] * sinA, pt[0] * sinA + pt[1] * cosA];
+
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      const rawParts = sourceParts.map((part, idx) => {
+        const cuts = part.cuts.map(c => c.map(rotPt));
+        const holes = (part.holes || []).map(h => h.map(rotPt));
+        const bends = (part.bends || []).map(b => ({ ...b, pts: b.pts.map(rotPt) }));
+        const mPos = part.markPos ? rotPt(part.markPos) : null;
+        const scan = pts => pts.forEach(p => {
+          if (p[0] < minX) minX = p[0]; if (p[1] < minY) minY = p[1];
+          if (p[0] > maxX) maxX = p[0]; if (p[1] > maxY) maxY = p[1];
+        });
+        cuts.forEach(scan);
+        holes.forEach(scan);
+        return { name: part.name, markIdx: part.markIdx || (idx + 1), markPos: mPos, cuts, holes, bends };
+      });
+      if (!isFinite(minX)) return { parts: [], w: 0, h: 0 };
+
+      const shift = pts => pts.map(p => [p[0] - minX, p[1] - minY]);
+      const parts = rawParts.map(p => ({
+        name: p.name,
+        markIdx: p.markIdx,
+        markPos: p.markPos ? [p.markPos[0] - minX, p.markPos[1] - minY] : null,
+        cuts: p.cuts.map(shift),
+        holes: p.holes.map(shift),
+        bends: p.bends.map(b => ({ ...b, pts: shift(b.pts) }))
+      }));
+      return { parts, w: maxX - minX, h: maxY - minY };
+    }
+
+    // Exact Liang-Barsky segment vs rectangle intersection test
+    function segIntersectsRect(x1, y1, x2, y2, rxMin, ryMin, rxMax, ryMax) {
+      let t0 = 0, t1 = 1;
+      const dx = x2 - x1, dy = y2 - y1;
+      const checks = [
+        [-dx, x1 - rxMin], [dx, rxMax - x1],
+        [-dy, y1 - ryMin], [dy, ryMax - y1]
+      ];
+      for (const [p, q] of checks) {
+        if (Math.abs(p) < 1e-9) {
+          if (q < 0) return false;
+        } else {
+          const r = q / p;
+          if (p < 0) {
+            if (r > t1) return false;
+            if (r > t0) t0 = r;
+          } else {
+            if (r < t0) return false;
+            if (r < t1) t1 = r;
+          }
+        }
+      }
+      return t0 <= t1;
+    }
+
+    function computeTilingLayout(res, angleDeg, orient, margin, skipBlank, useNest = tiledState.nest, gapMm = tiledState.gap) {
+      const pageW = orient === 'landscape' ? 297 : 210;
+      const pageH = orient === 'landscape' ? 210 : 297;
+      const pw = pageW - 2 * margin;
+      const ph = pageH - 2 * margin;
+      const rot = getRotatedPattern(res, angleDeg, useNest, gapMm, pw);
+      const cols = Math.max(1, Math.ceil(rot.w / pw));
+      const rows = Math.max(1, Math.ceil(rot.h / ph));
+      const tiles = [];
+      let activeCount = 0;
+
+      const colLetter = c => String.fromCharCode(65 + (c % 26)) + (c >= 26 ? String(Math.floor(c / 26)) : '');
+      // Order rows top-to-bottom (rowNum = 1 at top, rows at bottom) so reading/taping feels natural: A1, B1 / A2, B2
+      for (let rowDisp = 0; rowDisp < rows; rowDisp++) {
+        const r = rows - 1 - rowDisp; // world Y row index (top row has highest yMin)
+        for (let c = 0; c < cols; c++) {
+          const xMin = c * pw, yMin = r * ph;
+          const xMax = xMin + pw, yMax = yMin + ph;
+          let hasGeo = false;
+          if (!skipBlank) {
+            hasGeo = true;
+          } else {
+            outer: for (const part of rot.parts) {
+              const lists = [...part.cuts.map(p => [p, true]), ...part.holes.map(p => [p, true]), ...part.bends.map(b => [b.pts, false])];
+              for (const [pts, closed] of lists) {
+                const n = closed ? pts.length : pts.length - 1;
+                for (let i = 0; i < n; i++) {
+                  const a = pts[i], b = pts[(i + 1) % pts.length];
+                  if (segIntersectsRect(a[0], a[1], b[0], b[1], xMin, yMin, xMax, yMax)) {
+                    hasGeo = true;
+                    break outer;
+                  }
+                }
+              }
+            }
+          }
+          if (hasGeo) activeCount++;
+          const code = `${colLetter(c)}${rowDisp + 1}`;
+          tiles.push({ r, c, rowDisp, code, xMin, yMin, hasGeo });
+        }
+      }
+      // Build fast lookup map for active neighbor edges
+      const tileMap = new Map();
+      tiles.forEach(t => tileMap.set(`${t.rowDisp},${t.c}`, t));
+      tiles.forEach(t => {
+        const topN = tileMap.get(`${t.rowDisp - 1},${t.c}`);
+        const botN = tileMap.get(`${t.rowDisp + 1},${t.c}`);
+        const leftN = tileMap.get(`${t.rowDisp},${t.c - 1}`);
+        const rightN = tileMap.get(`${t.rowDisp},${t.c + 1}`);
+        t.neighbors = {
+          top:   topN && topN.hasGeo ? topN.code : null,
+          bot:   botN && botN.hasGeo ? botN.code : null,
+          left:  leftN && leftN.hasGeo ? leftN.code : null,
+          right: rightN && rightN.hasGeo ? rightN.code : null
+        };
+        // Shared corner junction IDs (so 4 touching sheets share the exact same corner number!)
+        const cornerId = (vr, vc) => vr * (cols + 1) + vc + 1;
+        t.corners = {
+          tl: cornerId(t.rowDisp, t.c),
+          tr: cornerId(t.rowDisp, t.c + 1),
+          bl: cornerId(t.rowDisp + 1, t.c),
+          br: cornerId(t.rowDisp + 1, t.c + 1)
+        };
+      });
+      return { rot, pageW, pageH, pw, ph, margin, cols, rows, tiles, activeCount, totalGrid: cols * rows };
+    }
+
+    function renderTiledPreview() {
+      const res = state.result;
+      if (!res || res.error) return;
+      const layout = computeTilingLayout(res, tiledState.angle, tiledState.orient, tiledState.margin, tiledState.skipBlank);
+
+      const skipped = layout.totalGrid - layout.activeCount;
+      const orientText = tiledState.orient === 'landscape' ? 'A4 Ngang' : 'A4 Dọc';
+      document.getElementById('tiled-summary').textContent =
+        `Khổ sau xoay (${tiledState.angle}°): ${layout.rot.w.toFixed(1)} × ${layout.rot.h.toFixed(1)} mm  |  ${orientText} (${layout.rows} hàng × ${layout.cols} cột)  →  Cần in: ${layout.activeCount} tờ` +
+        (skipped > 0 ? ` (tiết kiệm ${skipped} tờ trắng)` : '');
+
+      const wrap = document.getElementById('tiled-canvas-wrap');
+      const cv = document.getElementById('tiled-preview-canvas');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.max(300, wrap.clientWidth - 24);
+      const ch = Math.max(300, wrap.clientHeight - 24);
+      cv.width = cw * dpr;
+      cv.height = ch * dpr;
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+
+      const totalWorldW = layout.cols * layout.pw;
+      const totalWorldH = layout.rows * layout.ph;
+      const pad = 26;
+      const sc = Math.min((cw - pad * 2) / Math.max(totalWorldW, 1), (ch - pad * 2) / Math.max(totalWorldH, 1));
+      const ox = (cw - totalWorldW * sc) / 2;
+      const oy = (ch + totalWorldH * sc) / 2;
+      const toX = x => ox + x * sc;
+      const toY = y => oy - y * sc;
+
+      // Draw each A4 tile
+      layout.tiles.forEach(t => {
+        const rx = toX(t.xMin);
+        const ry = toY(t.yMin + layout.ph);
+        const rw = layout.pw * sc;
+        const rh = layout.ph * sc;
+
+        if (t.hasGeo) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(rx, ry, rw, rh);
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 2]);
+          ctx.strokeRect(rx, ry, rw, rh);
+          ctx.setLineDash([]);
+
+          // Corner registration targets (⊕)
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 0.8;
+          [[rx, ry], [rx+rw, ry], [rx, ry+rh], [rx+rw, ry+rh]].forEach(([cx, cy]) => {
+            ctx.beginPath();
+            ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+            ctx.moveTo(cx - 5, cy); ctx.lineTo(cx + 5, cy);
+            ctx.moveTo(cx, cy - 5); ctx.lineTo(cx, cy + 5);
+            ctx.stroke();
+          });
+
+          // Prominent Sheet Code Badge (A1, B1, A2...)
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.14)';
+          ctx.fillRect(rx + 4, ry + 4, 26, 15);
+          ctx.fillStyle = '#0369a1';
+          ctx.font = 'bold 11px JetBrains Mono, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(t.code, rx + 8, ry + 15);
+
+          // Edge-to-edge mating indicators when space allows
+          if (rw > 56 && rh > 56) {
+            ctx.fillStyle = '#64748b';
+            ctx.font = '600 8.5px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            if (t.neighbors.top)   ctx.fillText(`▲ ${t.neighbors.top}`, rx + rw/2, ry + 11);
+            if (t.neighbors.bot)   ctx.fillText(`▼ ${t.neighbors.bot}`, rx + rw/2, ry + rh - 4);
+            if (t.neighbors.left) {
+              ctx.save(); ctx.translate(rx + 10, ry + rh/2); ctx.rotate(-Math.PI/2);
+              ctx.fillText(`▲ ${t.neighbors.left}`, 0, 0); ctx.restore();
+            }
+            if (t.neighbors.right) {
+              ctx.save(); ctx.translate(rx + rw - 10, ry + rh/2); ctx.rotate(Math.PI/2);
+              ctx.fillText(`▲ ${t.neighbors.right}`, 0, 0); ctx.restore();
+            }
+          }
+        } else {
+          ctx.fillStyle = 'rgba(51, 65, 85, 0.35)';
+          ctx.fillRect(rx, ry, rw, rh);
+          ctx.strokeStyle = '#334155';
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1;
+          ctx.strokeRect(rx, ry, rw, rh);
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#64748b';
+          ctx.font = '10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Trống', rx + rw / 2, ry + rh / 2 + 3);
+        }
+      });
+
+      // Draw rotated 1:1 geometry on top of tiles
+      layout.rot.parts.forEach(part => {
+        part.cuts.forEach(pts => {
+          if (pts.length < 2) return;
+          ctx.beginPath();
+          ctx.moveTo(toX(pts[0][0]), toY(pts[0][1]));
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(toX(pts[i][0]), toY(pts[i][1]));
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(14, 165, 233, 0.14)';
+          ctx.fill();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        });
+        part.holes.forEach(pts => {
+          if (pts.length < 3) return;
+          ctx.beginPath();
+          ctx.moveTo(toX(pts[0][0]), toY(pts[0][1]));
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(toX(pts[i][0]), toY(pts[i][1]));
+          ctx.closePath();
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+        part.bends.forEach(b => {
+          if (b.pts.length < 2) return;
+          ctx.beginPath();
+          ctx.moveTo(toX(b.pts[0][0]), toY(b.pts[0][1]));
+          for (let i = 1; i < b.pts.length; i++) ctx.lineTo(toX(b.pts[i][0]), toY(b.pts[i][1]));
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        });
+        if (tiledState.mark && part.markPos) {
+          const mx = toX(part.markPos[0]), my = toY(part.markPos[1]);
+          const tag = `${tiledState.prefix}${part.markIdx}`;
+          ctx.fillStyle = '#dc2626';
+          ctx.font = 'bold 10px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(tag, mx, my + 3);
+        }
+      });
+    }
+
+    function autoOptimizeTiled() {
+      const res = state.result;
+      if (!res || res.error) return;
+      let best = null;
+      const stepDeg = (tiledState.nest && res.parts2D.length > 1) ? 15 : 5;
+      for (const orient of ['portrait', 'landscape']) {
+        for (let ang = 0; ang < 180; ang += stepDeg) {
+          const lay = computeTilingLayout(res, ang, orient, tiledState.margin, tiledState.skipBlank, tiledState.nest, tiledState.gap);
+          const score = lay.activeCount * 1e9 + lay.totalGrid * 1e6 + lay.rot.w * lay.rot.h;
+          if (!best || score < best.score) {
+            best = { score, ang, orient, activeCount: lay.activeCount };
+          }
+        }
+      }
+      if (best) {
+        tiledState.angle = best.ang;
+        tiledState.orient = best.orient;
+        document.getElementById('tiled-angle-range').value = best.ang;
+        document.getElementById('tiled-angle-num').value = best.ang;
+        document.getElementById('tiled-orient').value = best.orient;
+        renderTiledPreview();
+        showToast(`Đã tối ưu: Xoay ${best.ang}° • ${best.orient === 'landscape' ? 'A4 Ngang' : 'A4 Dọc'} → chỉ cần ${best.activeCount} tờ A4!`, 'success');
+      }
+    }
+
+    function openTiledModal() {
+      const res = state.result;
+      if (!res || res.error) return showToast('Không thể xem rập 1:1 khi thông số đang lỗi.', 'error');
+      document.getElementById('tiled-modal').classList.remove('hidden');
+      setTimeout(renderTiledPreview, 30);
+    }
+
+    function exportTiledPDF() {
+      const res = state.result;
+      if (!res || res.error) return showToast('Không thể xuất rập 1:1 khi thông số đang lỗi.', 'error');
+      if (!window.jspdf || !window.jspdf.jsPDF) return showToast('Thư viện jsPDF chưa sẵn sàng.', 'error');
+
+      const layout = computeTilingLayout(res, tiledState.angle, tiledState.orient, tiledState.margin, tiledState.skipBlank);
+      if (layout.activeCount > 40) {
+        return showToast(`Phôi cần quá nhiều giấy (${layout.activeCount} tờ A4). Hãy bấm "Tối ưu tự động" hoặc xuất CAD DXF.`, 'error');
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: tiledState.orient, unit: 'mm', format: 'a4' });
+      const m = layout.margin, pw = layout.pw, ph = layout.ph;
+      let pageNum = 0;
+
+      layout.tiles.filter(t => t.hasGeo).forEach(tile => {
+        if (pageNum > 0) doc.addPage();
+        pageNum++;
+
+        // Dashed trim/join border frame
+        doc.setDrawColor(130, 130, 130);
+        doc.setLineWidth(0.22);
+        doc.setLineDashPattern([3, 2], 0);
+        doc.rect(m, m, pw, ph);
+        doc.setLineDashPattern([], 0);
+
+        // Numbered corner registration targets ⊕ (4 touching sheets share the same corner #!)
+        const drawTarget = (cx, cy, num, dxLbl, dyLbl) => {
+          doc.setDrawColor(40, 40, 40);
+          doc.setLineWidth(0.25);
+          doc.circle(cx, cy, 2.2, 'S');
+          doc.line(cx - 4, cy, cx + 4, cy);
+          doc.line(cx, cy - 4, cx, cy + 4);
+          doc.setFontSize(6.5);
+          doc.setTextColor(30, 30, 30);
+          doc.text(`(${num})`, cx + dxLbl, cy + dyLbl, { align: 'center' });
+        };
+        drawTarget(m,      m,      tile.corners.tl,  4.8,  4.8);
+        drawTarget(m + pw, m,      tile.corners.tr, -4.8,  4.8);
+        drawTarget(m,      m + ph, tile.corners.bl,  4.8, -3.2);
+        drawTarget(m + pw, m + ph, tile.corners.br, -4.8, -3.2);
+
+        // Midpoint edge mating ticks & neighbor sheet labels (NOI A2, NOI B1...)
+        const drawMidTick = (x, y, horiz) => {
+          doc.setDrawColor(2, 132, 199);
+          doc.setLineWidth(0.3);
+          if (horiz) { doc.line(x, y - 2.5, x, y + 2.5); doc.line(x - 1.5, y, x + 1.5, y); }
+          else       { doc.line(x - 2.5, y, x + 2.5, y); doc.line(x, y - 1.5, x, y + 1.5); }
+        };
+        doc.setFontSize(7.5);
+        doc.setTextColor(2, 132, 199);
+        if (tile.neighbors.top) {
+          drawMidTick(m + pw/2, m, true);
+          doc.text(`^ NOI CANH TREN -> ${tile.neighbors.top} ^`, m + pw/2, m + 4.2, { align: 'center' });
+        }
+        if (tile.neighbors.bot) {
+          drawMidTick(m + pw/2, m + ph, true);
+          doc.text(`v NOI CANH DUOI -> ${tile.neighbors.bot} v`, m + pw/2, m + ph - 2.2, { align: 'center' });
+        }
+        if (tile.neighbors.left) {
+          drawMidTick(m, m + ph/2, false);
+          doc.text(`< NOI TRAI -> ${tile.neighbors.left}`, m + 4.5, m + ph/2, { angle: 90, align: 'center' });
+        }
+        if (tile.neighbors.right) {
+          drawMidTick(m + pw, m + ph/2, false);
+          doc.text(`NOI PHAI -> ${tile.neighbors.right} >`, m + pw - 2.5, m + ph/2, { angle: 90, align: 'center' });
+        }
+
+        // Top Margin Header: Big Sheet Code (A1, B1...) + Metadata
+        doc.setFillColor(15, 23, 42);
+        doc.rect(m, Math.max(2.5, m - 9), 15, 6.5, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(10);
+        doc.text(tile.code, m + 7.5, Math.max(7.2, m - 4.3), { align: 'center' });
+
+        doc.setTextColor(60, 60, 60);
+        doc.setFontSize(7.5);
+        doc.text(`TO ${tile.code} (${pageNum}/${layout.activeCount}) | RAP 1:1 (mm) | Xoay ${tiledState.angle} deg | ${state.shapeId}`, m + 18, Math.max(7, m - 4.5));
+
+        // Mini Assembly Map in bottom-right margin of EVERY page so you know exact placement at a glance!
+        const cellMini = Math.min(3.2, 22 / Math.max(layout.cols, layout.rows));
+        const mapW = layout.cols * cellMini, mapH = layout.rows * cellMini;
+        const mapX = m + pw - mapW - 3, mapY = m + ph - mapH - 6;
+        doc.setDrawColor(160, 160, 160);
+        doc.setLineWidth(0.15);
+        layout.tiles.forEach(mt => {
+          const cx = mapX + mt.c * cellMini;
+          const cy = mapY + mt.rowDisp * cellMini;
+          if (mt.code === tile.code) {
+            doc.setFillColor(2, 132, 199);
+            doc.rect(cx, cy, cellMini, cellMini, 'FD');
+          } else if (mt.hasGeo) {
+            doc.setFillColor(240, 244, 248);
+            doc.rect(cx, cy, cellMini, cellMini, 'FD');
+          } else {
+            doc.setDrawColor(215, 215, 215);
+            doc.rect(cx, cy, cellMini, cellMini, 'S');
+          }
+        });
+        doc.setFontSize(5.5);
+        doc.setTextColor(80, 80, 80);
+        doc.text(`Vi tri: ${tile.code}`, mapX + mapW/2, mapY - 1, { align: 'center' });
+
+        // 50mm Scale verification ruler on Page 1
+        if (pageNum === 1) {
+          const rx = m + pw - 52, ry = Math.max(5.5, m - 4.5);
+          doc.setDrawColor(0, 0, 0);
+          doc.setLineWidth(0.4);
+          doc.line(rx, ry, rx + 50, ry);
+          doc.line(rx, ry - 1.5, rx, ry + 1.5);
+          doc.line(rx + 50, ry - 1.5, rx + 50, ry + 1.5);
+          doc.setFontSize(6.5);
+          doc.setTextColor(0, 0, 0);
+          doc.text('Kiem chuan 50 mm (100% scale)', rx + 5, ry - 1.5);
+        }
+
+        // Draw clipped vector lines
+        const drawPoly = (pts, closed, color, dashed) => {
+          doc.setDrawColor(...color);
+          doc.setLineWidth(dashed ? 0.25 : 0.45);
+          if (dashed) doc.setLineDashPattern([3, 2], 0);
+          else doc.setLineDashPattern([], 0);
+          const n = closed ? pts.length : pts.length - 1;
+          for (let i = 0; i < n; i++) {
+            const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+            if (!segIntersectsRect(p1[0], p1[1], p2[0], p2[1], tile.xMin, tile.yMin, tile.xMin + pw, tile.yMin + ph)) continue;
+            // Clip segment endpoints cleanly to tile bounds
+            const x1 = m + (p1[0] - tile.xMin), y1 = m + ph - (p1[1] - tile.yMin);
+            const x2 = m + (p2[0] - tile.xMin), y2 = m + ph - (p2[1] - tile.yMin);
+            doc.line(x1, y1, x2, y2);
+          }
+          doc.setLineDashPattern([], 0);
+        };
+
+        layout.rot.parts.forEach(part => {
+          part.cuts.forEach(ct => drawPoly(ct, true, [0, 0, 0], false));
+          part.holes.forEach(hl => drawPoly(hl, true, [200, 30, 30], false));
+          part.bends.forEach(bd => drawPoly(bd.pts, false, [217, 119, 6], true));
+          if (tiledState.mark && part.markPos) {
+            const px = part.markPos[0], py = part.markPos[1];
+            if (px >= tile.xMin && px <= tile.xMin + pw && py >= tile.yMin && py <= tile.yMin + ph) {
+              const tx = m + (px - tile.xMin);
+              const ty = m + ph - (py - tile.yMin);
+              doc.setTextColor(185, 28, 28);
+              doc.setFontSize(8.5);
+              const asciiPrefix = String(tiledState.prefix || '#').replace(/[^\x20-\x7E]/g, '');
+              doc.text(`${asciiPrefix}${part.markIdx}`, tx, ty, { align: 'center' });
+            }
+          }
+        });
+      });
+
+      doc.save(`Rap_1to1_${state.shapeId}_${tiledState.angle}deg_${layout.activeCount}A4.pdf`);
+      showToast(`Đã xuất PDF Rập 1:1 gồm ${layout.activeCount} tờ A4 (Xoay ${tiledState.angle}°).`, 'success');
+    }
+
+    function printDrawing() {
+      const res = state.result;
+      if (!res || res.error) return showToast('Không thể in khi thông số đang lỗi.', 'error');
+      const shapeDef = SHAPES.find(s => s.id === state.shapeId);
+      const titleText = `BẢN VẼ KHAI TRIỂN: ${shapeDef.name}`;
+      const dateText = `Ngày in: ${new Date().toLocaleDateString('vi-VN')}`;
+      const matText = `${MATERIALS[state.material].name} | Dày ${state.thickness} mm`;
+      renderer.render(scene, camera);
+      const src3D = renderer.domElement.toDataURL('image/png');
+      const src2D = renderOffscreen2DImage(1200, 720);
+      const paramsHTML = shapeDef.params.map(pd => `<div>${pd.label}: <b>${state.params[state.shapeId][pd.k]}</b></div>`).join('');
+      const statsHTML = `
+        <div>Khổ phôi bao: <b>${res.bbox.w.toFixed(1)} × ${res.bbox.h.toFixed(1)} mm</b></div>
+        <div>Diện tích tôn: <b>${res.stats.areaM2.toFixed(3)} m²</b></div>
+        <div>Chiều dài đường cắt: <b>${(res.stats.totalCutMm/1000).toFixed(2)} m</b></div>
+        <div>Khối lượng ước tính: <b>${res.stats.weightKg.toFixed(2)} kg</b></div>
+      `;
+
+      // Populate both the print-sheet and the interactive Print Preview Modal
+      ['print', 'prev'].forEach(prefix => {
+        document.getElementById(`${prefix}-title`).textContent = titleText;
+        document.getElementById(`${prefix}-date`).textContent = dateText;
+        document.getElementById(`${prefix}-mat`).textContent = matText;
+        document.getElementById(`${prefix}-img-3d`).src = src3D;
+        document.getElementById(`${prefix}-img-2d`).src = src2D;
+        document.getElementById(`${prefix}-params`).innerHTML = paramsHTML;
+        document.getElementById(`${prefix}-stats`).innerHTML = statsHTML;
+      });
+      document.getElementById('print-modal').classList.remove('hidden');
+    }
+
+    function executeNativePrint() {
+      const sheet = document.getElementById('print-sheet');
+      sheet.classList.remove('hidden');
+      const cleanup = () => {
+        sheet.classList.add('hidden');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      setTimeout(() => {
+        try {
+          window.print();
+        } catch (err) {
+          showToast('Trình duyệt chặn lệnh in trực tiếp. Hãy dùng nút "Tải PDF để in".', 'error');
+        }
+        setTimeout(() => sheet.classList.add('hidden'), 1500);
+      }, 100);
+    }
+
+    function downloadPrintPNG() {
+      const res = state.result;
+      if (!res || res.error) return;
+      const shapeDef = SHAPES.find(s => s.id === state.shapeId);
+      const c = document.createElement('canvas');
+      c.width = 1600; c.height = 1130; // A4 Landscape ratio
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(30, 30, 1540, 1070);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(30, 30, 1540, 72);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px Inter, sans-serif';
+      ctx.fillText(`BẢN VẼ KHAI TRIỂN: ${shapeDef.name.toUpperCase()}`, 55, 76);
+      ctx.font = '18px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${MATERIALS[state.material].name} | Dày ${state.thickness}mm | ${new Date().toLocaleDateString('vi-VN')}`, 1545, 74);
+      ctx.textAlign = 'left';
+
+      const img3 = new Image(), img2 = new Image();
+      let loaded = 0;
+      const finish = () => {
+        if (++loaded < 2) return;
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+        ctx.strokeRect(50, 125, 500, 560);
+        ctx.strokeRect(575, 125, 975, 680);
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 18px Inter, sans-serif';
+        ctx.fillText('HÌNH CHIẾU 3D TRỤC ĐO', 65, 155);
+        ctx.fillText('BẢN VẼ 2D KHAI TRIỂN PHẲNG (mm)', 590, 155);
+        ctx.drawImage(img3, 60, 170, 480, 500);
+        ctx.drawImage(img2, 585, 170, 955, 620);
+
+        ctx.strokeRect(50, 705, 500, 370);
+        ctx.strokeRect(575, 825, 975, 250);
+        ctx.fillText('THÔNG SỐ & THỐNG KÊ PHÔI', 65, 738);
+        ctx.fillText('GHI CHÚ KỸ THUẬT', 590, 858);
+        ctx.font = '17px JetBrains Mono, monospace';
+        let y = 772;
+        shapeDef.params.forEach(pd => { ctx.fillText(`${pd.label}: ${state.params[state.shapeId][pd.k]}`, 65, y); y += 26; });
+        y += 8;
+        ctx.fillText(`Khổ phôi bao: ${res.bbox.w.toFixed(1)} × ${res.bbox.h.toFixed(1)} mm`, 65, y); y += 26;
+        ctx.fillText(`Diện tích tôn: ${res.stats.areaM2.toFixed(3)} m² | Khối lượng: ${res.stats.weightKg.toFixed(2)} kg`, 65, y);
+
+        let ny = 895;
+        res.extraLines.forEach(line => { ctx.fillText(`• ${line}`, 590, ny); ny += 30; });
+
+        const a = document.createElement('a');
+        a.href = c.toDataURL('image/png');
+        a.download = `BanVe_${state.shapeId}_A4.png`;
+        a.click();
+        showToast('Đã tải ảnh bản vẽ A4 (PNG) sẵn sàng để in.', 'success');
+      };
+      img3.onload = finish; img2.onload = finish;
+      renderer.render(scene, camera);
+      img3.src = renderer.domElement.toDataURL('image/png');
+      img2.src = renderOffscreen2DImage(1200, 760);
+    }
+
+    // =========================================================================
+    // 8. UI RENDERING & EVENT WIRING
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const cont = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'success' ? 'bg-emerald-600 text-white' : type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-800 text-slate-100 border border-slate-700';
+      el.className = `px-3.5 py-2 rounded-lg shadow-lg text-xs font-medium ${colors} transition-opacity duration-300`;
+      el.textContent = msg;
+      cont.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    function renderCategories() {
+      const wrap = document.getElementById('category-tabs');
+      wrap.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        const active = state.activeCat === cat.id;
+        btn.className = `px-2 py-1 rounded-md text-[11px] font-medium transition ${active ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`;
+        btn.textContent = cat.label;
+        btn.addEventListener('click', () => {
+          state.activeCat = cat.id;
+          document.getElementById('shape-badge').textContent = cat.label;
+          renderCategories();
+          renderShapeGrid();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderShapeGrid() {
+      const grid = document.getElementById('shape-grid');
+      grid.innerHTML = '';
+      SHAPES.filter(s => s.cat === state.activeCat).forEach(s => {
+        const btn = document.createElement('button');
+        const active = state.shapeId === s.id;
+        btn.className = `flex items-center gap-2 p-2 rounded-lg border text-left transition ${active ? 'bg-sky-500/15 border-sky-500 text-sky-300' : 'bg-slate-800/60 border-slate-700/70 text-slate-300 hover:border-slate-500'}`;
+        btn.innerHTML = `
+          <svg class="w-6 h-6 shrink-0 ${active ? 'text-sky-400' : 'text-slate-400'}" viewBox="0 0 24 24">${s.icon}</svg>
+          <span class="text-[11px] font-semibold leading-tight">${s.short}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.shapeId = s.id;
+          renderShapeGrid();
+          renderParamsForm();
+          recalculate(true);
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderParamsForm() {
+      const shapeDef = SHAPES.find(s => s.id === state.shapeId);
+      document.getElementById('current-shape-title').textContent = shapeDef.name;
+      const form = document.getElementById('params-form');
+      form.innerHTML = '';
+      shapeDef.params.forEach(pd => {
+        const div = document.createElement('div');
+        div.innerHTML = `
+          <label class="block text-[11px] text-slate-400 mb-1 truncate" title="${pd.label}">${pd.label}</label>
+          <input type="number" data-key="${pd.k}" value="${state.params[state.shapeId][pd.k]}" min="${pd.min}" max="${pd.max}" step="${pd.step || 1}"
+            class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1.5 font-mono text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
+        `;
+        const inp = div.querySelector('input');
+        inp.addEventListener('input', () => {
+          state.params[state.shapeId][pd.k] = parseFloat(inp.value);
+          recalculate(false);
+        });
+        form.appendChild(div);
+      });
+      renderExtraBranchesUI();
+    }
+
+    function syncBranchInputs() {
+      // Keep sidebar inputs synchronized live when user drags/rotates a branch in 3D
+      const p1 = state.params.pipe_tee;
+      ['pos1', 'theta', 'rot1'].forEach(k => {
+        const el = document.querySelector(`#params-form input[data-key="${k}"]`);
+        if (el) el.value = p1[k];
+      });
+      state.extraBranches.forEach((eb, idx) => {
+        ['posX', 'theta', 'rot'].forEach(f => {
+          const el = document.querySelector(`#extra-branches-list input[data-br="${idx}"][data-f="${f}"]`);
+          if (el) el.value = eb[f];
+        });
+      });
+      updateBranchGizmoLabel();
+    }
+
+    function updateBranchGizmoLabel() {
+      const bar = document.getElementById('branch-gizmo-bar');
+      if (state.shapeId !== 'pipe_tee') {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const idx = state.selectedBranchIdx;
+      const lbl = document.getElementById('branch-sel-label');
+      if (idx === 0) {
+        const p1 = state.params.pipe_tee;
+        lbl.textContent = `Đang chọn: Nhánh 1 (X=${p1.pos1}, Góc=${p1.theta}°, Xoay=${p1.rot1}°)`;
+      } else if (state.extraBranches[idx - 1]) {
+        const eb = state.extraBranches[idx - 1];
+        const pName = (eb.parentIdx || 0) === 0 ? 'Ống chính' : `Nhánh ${eb.parentIdx}`;
+        lbl.textContent = `Đang chọn: Nhánh ${idx + 1} → ${pName} (X=${eb.posX}, Góc=${eb.theta}°, Xoay=${eb.rot}°)`;
+      }
+    }
+
+    function renderExtraBranchesUI() {
+      const wrap = document.getElementById('extra-branches-wrap');
+      if (state.shapeId !== 'pipe_tee') {
+        wrap.classList.add('hidden');
+        document.getElementById('branch-gizmo-bar').classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      updateBranchGizmoLabel();
+      const list = document.getElementById('extra-branches-list');
+      if (state.extraBranches.length === 0) {
+        list.innerHTML = '<div class="text-[11px] text-slate-400 italic">Bấm "+ Thêm ống nối" để gắn thêm nhánh vào Ống chính hoặc vào Nhánh phụ.</div>';
+        return;
+      }
+      list.innerHTML = '';
+      state.extraBranches.forEach((eb, idx) => {
+        const brNum = idx + 2;
+        const isSel = state.selectedBranchIdx === idx + 1;
+        // Parent options: 0 = Ống chính, 1 = Nhánh 1, ..., idx+1 = Nhánh (idx+1)
+        let parentOpts = `<option value="0" ${(eb.parentIdx||0)===0?'selected':''}>Ống chính</option>`;
+        for (let pIdx = 1; pIdx <= idx + 1; pIdx++) {
+          parentOpts += `<option value="${pIdx}" ${(eb.parentIdx||0)===pIdx?'selected':''}>Nhánh ${pIdx}</option>`;
+        }
+        const card = document.createElement('div');
+        card.className = `rounded-lg p-2 space-y-1.5 border transition ${isSel ? 'bg-amber-500/10 border-amber-400/70' : 'bg-slate-800/70 border-slate-700/80'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-[11px]">
+            <button data-sel-br="${idx + 1}" class="font-bold ${isSel ? 'text-amber-300' : 'text-emerald-300 hover:text-amber-300'} flex items-center gap-1">
+              <span>${isSel ? '● ' : ''}Nhánh ${brNum}</span>
+            </button>
+            <button data-del-br="${idx}" class="text-rose-400 hover:text-rose-300 font-semibold px-1">Xóa ✕</button>
+          </div>
+          <div class="text-[10px]">
+            <label class="text-slate-400 block mb-0.5">Kết nối vào ống:</label>
+            <select data-br-parent="${idx}" class="w-full rounded bg-slate-900 border border-slate-700 px-1.5 py-1 text-[11px] text-sky-300 font-medium">${parentOpts}</select>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+            <div><label class="text-slate-400 block">Vị trí X</label><input type="number" data-br="${idx}" data-f="posX" value="${eb.posX}" class="w-full rounded bg-slate-900 border border-slate-700 px-1.5 py-1 font-mono text-slate-100"/></div>
+            <div><label class="text-slate-400 block">ĐK nhánh</label><input type="number" data-br="${idx}" data-f="D" value="${eb.D}" min="20" class="w-full rounded bg-slate-900 border border-slate-700 px-1.5 py-1 font-mono text-slate-100"/></div>
+            <div><label class="text-slate-400 block">Góc (°)</label><input type="number" data-br="${idx}" data-f="theta" value="${eb.theta}" min="30" max="150" class="w-full rounded bg-slate-900 border border-slate-700 px-1.5 py-1 font-mono text-slate-100"/></div>
+            <div><label class="text-slate-400 block">Dài Lb</label><input type="number" data-br="${idx}" data-f="Lb" value="${eb.Lb}" min="40" class="w-full rounded bg-slate-900 border border-slate-700 px-1.5 py-1 font-mono text-slate-100"/></div>
+            <div class="col-span-2"><label class="text-slate-400 block">Xoay quanh ống (°)</label><input type="number" data-br="${idx}" data-f="rot" value="${eb.rot}" min="0" max="359" class="w-full rounded bg-slate-900 border border-slate-700 px-1.5 py-1 font-mono text-slate-100"/></div>
+          </div>
+        `;
+        card.querySelector('[data-sel-br]').addEventListener('click', () => {
+          state.selectedBranchIdx = idx + 1;
+          renderExtraBranchesUI();
+          recalculate(false);
+        });
+        card.querySelector('[data-br-parent]').addEventListener('change', e => {
+          const newP = parseInt(e.target.value, 10) || 0;
+          state.extraBranches[idx].parentIdx = newP;
+          // Auto-adjust default diameter & posX cleanly when attaching onto a smaller sub-branch
+          if (newP > 0) {
+            const pDia = newP === 1 ? state.params.pipe_tee.D2 : (state.extraBranches[newP - 2]?.D || 140);
+            if (state.extraBranches[idx].D > pDia) state.extraBranches[idx].D = Math.max(20, Math.round(pDia * 0.7));
+            state.extraBranches[idx].posX = 0;
+          }
+          renderExtraBranchesUI();
+          recalculate(true);
+        });
+        card.querySelectorAll('input').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const i = parseInt(inp.dataset.br, 10);
+            state.extraBranches[i][inp.dataset.f] = parseFloat(inp.value) || 0;
+            updateBranchGizmoLabel();
+            recalculate(false);
+          });
+        });
+        card.querySelector('[data-del-br]').addEventListener('click', () => {
+          const removedPipeIdx = idx + 2;
+          state.extraBranches.splice(idx, 1);
+          // Re-map any downstream branch parentIdx safely
+          state.extraBranches.forEach(b => {
+            if (b.parentIdx === removedPipeIdx) b.parentIdx = 0;
+            else if (b.parentIdx > removedPipeIdx) b.parentIdx -= 1;
+          });
+          if (state.selectedBranchIdx >= state.extraBranches.length + 1) state.selectedBranchIdx = 0;
+          renderExtraBranchesUI();
+          recalculate(true);
+        });
+        list.appendChild(card);
+      });
+    }
+
+    function recalculate(shouldFit = false) {
+      const res = computeGeometry();
+      state.result = res;
+
+      const vBox = document.getElementById('validation-box');
+      if (res.error) {
+        vBox.textContent = res.error;
+        vBox.classList.remove('hidden');
+        document.getElementById('stat-bbox').textContent = '—';
+        document.getElementById('stat-area').textContent = '—';
+        document.getElementById('stat-cut').textContent = '—';
+        document.getElementById('stat-weight').textContent = '—';
+        document.getElementById('stat-extra').textContent = '';
+        render3DModel(null);
+        draw2D();
+        return;
+      }
+
+      vBox.classList.add('hidden');
+      document.getElementById('stat-bbox').textContent = `${res.bbox.w.toFixed(1)} × ${res.bbox.h.toFixed(1)} mm`;
+      document.getElementById('stat-area').textContent = `${res.stats.areaM2.toFixed(3)} m²`;
+      document.getElementById('stat-cut').textContent = `${(res.stats.totalCutMm / 1000).toFixed(2)} m`;
+      document.getElementById('stat-weight').textContent = `${res.stats.weightKg.toFixed(2)} kg`;
+      document.getElementById('stat-extra').innerHTML = res.extraLines.map(l => `• ${l}`).join('<br/>');
+
+      render3DModel(res);
+      if (shouldFit) fit2D();
+      else draw2D();
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const wrap2d = document.getElementById('canvas2d-wrap');
+      const shell = document.getElementById('app-shell');
+      const sidebar = document.getElementById('sidebar');
+      const header = shell.querySelector('header');
+      if (state.dark) {
+        html.classList.add('dark');
+        document.body.className = 'bg-slate-950 text-slate-100 antialiased';
+        sidebar.classList.remove('bg-white', 'border-slate-200');
+        sidebar.classList.add('bg-slate-900', 'border-slate-800');
+        header.classList.remove('bg-white', 'border-slate-200', 'text-slate-900');
+        header.classList.add('bg-slate-900/95', 'border-slate-800');
+        wrap2d.classList.toggle('canvas-grid-dark', state.showGrid);
+        wrap2d.classList.remove('canvas-grid-light');
+        if (scene) scene.background = new THREE.Color(0x0b1120);
+        document.getElementById('icon-sun').classList.remove('hidden');
+        document.getElementById('icon-moon').classList.add('hidden');
+      } else {
+        html.classList.remove('dark');
+        document.body.className = 'bg-slate-100 text-slate-900 antialiased';
+        sidebar.classList.remove('bg-slate-900', 'border-slate-800');
+        sidebar.classList.add('bg-white', 'border-slate-200');
+        header.classList.remove('bg-slate-900/95', 'border-slate-800');
+        header.classList.add('bg-white', 'border-slate-200', 'text-slate-900');
+        wrap2d.classList.toggle('canvas-grid-light', state.showGrid);
+        wrap2d.classList.remove('canvas-grid-dark');
+        if (scene) scene.background = new THREE.Color(0xf1f5f9);
+        document.getElementById('icon-sun').classList.add('hidden');
+        document.getElementById('icon-moon').classList.remove('hidden');
+      }
+      render3DModel(state.result);
+      draw2D();
+    }
+
+    function applyLayout() {
+      const p3 = document.getElementById('pane-3d');
+      const p2 = document.getElementById('pane-2d');
+      const isDesktop = window.innerWidth >= 768;
+      if (isDesktop) {
+        p3.classList.toggle('hidden', state.layout === '2d');
+        p3.classList.toggle('flex', state.layout !== '2d');
+        p2.classList.toggle('hidden', state.layout === '3d');
+        p2.classList.toggle('flex', state.layout !== '3d');
+      } else {
+        p3.classList.toggle('hidden', state.mobileTab !== '3d');
+        p3.classList.toggle('flex', state.mobileTab === '3d');
+        p2.classList.toggle('hidden', state.mobileTab !== '2d');
+        p2.classList.toggle('flex', state.mobileTab === '2d');
+      }
+      setTimeout(() => { resizeViewports(); fit2D(); }, 30);
+    }
+
+    function bindEvents() {
+      // Material & Sheet metal inputs
+      document.getElementById('mat-select').addEventListener('change', e => { state.material = e.target.value; recalculate(false); });
+      document.getElementById('mat-thick').addEventListener('input', e => { state.thickness = parseFloat(e.target.value) || 1; recalculate(false); });
+      document.getElementById('dim-mode').addEventListener('change', e => { state.dimMode = e.target.value; recalculate(false); });
+      document.getElementById('seam-allow').addEventListener('input', e => { state.seam = parseFloat(e.target.value) || 0; recalculate(false); });
+
+      document.getElementById('btn-add-branch').addEventListener('click', () => {
+        const count = state.extraBranches.length;
+        const offsetX = count % 2 === 0 ? 180 + Math.floor(count/2)*140 : -(180 + Math.floor(count/2)*140);
+        state.extraBranches.push({ D: 120, theta: 90, Lb: 180, posX: offsetX, rot: 0, parentIdx: 0 });
+        state.selectedBranchIdx = state.extraBranches.length;
+        renderExtraBranchesUI();
+        recalculate(true);
+        showToast(`Đã thêm Nhánh ${state.extraBranches.length + 1}. Bạn có thể chọn nối vào Ống chính hoặc Nhánh phụ!`, 'success');
+      });
+
+      document.querySelectorAll('.bmode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.branchDragMode = btn.dataset.bmode;
+          document.querySelectorAll('.bmode-btn').forEach(b => {
+            const on = b.dataset.bmode === state.branchDragMode;
+            b.className = on
+              ? 'bmode-btn px-2 py-0.5 rounded bg-sky-600 text-white font-medium transition'
+              : 'bmode-btn px-2 py-0.5 rounded bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 font-medium transition';
+          });
+        });
+      });
+
+      document.getElementById('btn-reset-params').addEventListener('click', () => {
+        const shapeDef = SHAPES.find(s => s.id === state.shapeId);
+        shapeDef.params.forEach(pd => { state.params[state.shapeId][pd.k] = pd.def; });
+        renderParamsForm();
+        recalculate(true);
+      });
+
+      // Camera presets
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+      });
+
+      // 3D toggles
+      const toggleBtnStyle = (btn, on) => {
+        btn.className = on
+          ? 'px-2 py-1 rounded-md bg-sky-600/90 border border-sky-500 text-[11px] text-white transition'
+          : 'px-2 py-1 rounded-md bg-slate-900/85 backdrop-blur border border-slate-700/80 text-[11px] text-slate-300 hover:text-white transition';
+      };
+      document.getElementById('btn-3d-wire').addEventListener('click', e => {
+        state.showWireframe = !state.showWireframe;
+        toggleBtnStyle(e.currentTarget, state.showWireframe);
+        render3DModel(state.result);
+      });
+      document.getElementById('btn-3d-edges').addEventListener('click', e => {
+        state.showEdges = !state.showEdges;
+        toggleBtnStyle(e.currentTarget, state.showEdges);
+        render3DModel(state.result);
+      });
+      document.getElementById('btn-3d-axes').addEventListener('click', e => {
+        state.showAxes = !state.showAxes;
+        toggleBtnStyle(e.currentTarget, state.showAxes);
+        if (axesHelper) axesHelper.visible = state.showAxes;
+      });
+
+      // 2D toggles
+      document.getElementById('btn-2d-nest').addEventListener('click', e => {
+        state.nest2D = !state.nest2D;
+        toggleBtnStyle(e.currentTarget, state.nest2D);
+        recalculate(true);
+        showToast(state.nest2D ? 'Đã bật Xếp khít tối ưu (áp dụng cho cả 2D và xuất CAD DXF).' : 'Đã chuyển về bố cục dàn ngang tiêu chuẩn.', 'info');
+      });
+      document.getElementById('btn-2d-dims').addEventListener('click', e => {
+        state.showDims = !state.showDims;
+        toggleBtnStyle(e.currentTarget, state.showDims);
+        draw2D();
+      });
+      document.getElementById('btn-2d-grid').addEventListener('click', e => {
+        state.showGrid = !state.showGrid;
+        toggleBtnStyle(e.currentTarget, state.showGrid);
+        const w = document.getElementById('canvas2d-wrap');
+        w.classList.toggle(state.dark ? 'canvas-grid-dark' : 'canvas-grid-light', state.showGrid);
+      });
+      document.getElementById('btn-2d-fit').addEventListener('click', fit2D);
+
+      // Layout switcher
+      document.querySelectorAll('.layout-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.layout = btn.dataset.layout;
+          document.querySelectorAll('.layout-btn').forEach(b => {
+            b.className = b.dataset.layout === state.layout
+              ? 'layout-btn px-2.5 py-1 rounded-md font-medium transition bg-sky-600 text-white'
+              : 'layout-btn px-2.5 py-1 rounded-md font-medium transition text-slate-300 hover:text-white';
+          });
+          applyLayout();
+        });
+      });
+
+      // Mobile tabs
+      document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mobileTab = btn.dataset.mobileTab;
+          document.querySelectorAll('.mobile-tab-btn').forEach(b => {
+            const on = b.dataset.mobileTab === state.mobileTab;
+            b.className = `mobile-tab-btn flex-1 py-2 font-semibold border-b-2 ${on ? 'border-sky-500 text-sky-400' : 'border-transparent text-slate-400'}`;
+          });
+          applyLayout();
+        });
+      });
+
+      // Mobile sidebar toggle
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const closeSidebar = () => { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); };
+      document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+        sidebar.classList.toggle('-translate-x-full');
+        backdrop.classList.toggle('hidden');
+      });
+      backdrop.addEventListener('click', closeSidebar);
+
+      // Export & Print & Theme
+      document.getElementById('btn-export-dxf').addEventListener('click', exportDXF);
+      document.getElementById('btn-export-pdf').addEventListener('click', exportPDF);
+      document.getElementById('btn-export-tiled').addEventListener('click', openTiledModal);
+
+      // Tiled 1:1 Preview modal controls
+      const tiledModal = document.getElementById('tiled-modal');
+      const setTiledAngle = (val) => {
+        const a = ((parseInt(val, 10) || 0) % 360 + 360) % 360;
+        tiledState.angle = a;
+        document.getElementById('tiled-angle-range').value = a;
+        document.getElementById('tiled-angle-num').value = a;
+        renderTiledPreview();
+      };
+      document.getElementById('tiled-angle-range').addEventListener('input', e => setTiledAngle(e.target.value));
+      document.getElementById('tiled-angle-num').addEventListener('input', e => setTiledAngle(e.target.value));
+      document.querySelectorAll('.trot-btn').forEach(b => b.addEventListener('click', () => setTiledAngle(b.dataset.trot)));
+      document.getElementById('tiled-orient').addEventListener('change', e => { tiledState.orient = e.target.value; renderTiledPreview(); });
+      document.getElementById('tiled-margin').addEventListener('change', e => { tiledState.margin = parseInt(e.target.value, 10) || 15; renderTiledPreview(); });
+      document.getElementById('tiled-skip-blank').addEventListener('change', e => { tiledState.skipBlank = e.target.checked; renderTiledPreview(); });
+      document.getElementById('tiled-nest').addEventListener('change', e => { tiledState.nest = e.target.checked; renderTiledPreview(); });
+      document.getElementById('tiled-gap').addEventListener('change', e => { tiledState.gap = parseInt(e.target.value, 10) || 6; renderTiledPreview(); });
+      document.getElementById('tiled-mark').addEventListener('change', e => { tiledState.mark = e.target.checked; renderTiledPreview(); });
+      document.getElementById('tiled-prefix').addEventListener('input', e => { tiledState.prefix = e.target.value || '#'; renderTiledPreview(); });
+      document.getElementById('btn-tiled-auto').addEventListener('click', autoOptimizeTiled);
+      document.getElementById('btn-tiled-download').addEventListener('click', exportTiledPDF);
+      document.getElementById('btn-close-tiled').addEventListener('click', () => tiledModal.classList.add('hidden'));
+      tiledModal.addEventListener('click', e => { if (e.target === tiledModal) tiledModal.classList.add('hidden'); });
+      document.getElementById('btn-print').addEventListener('click', printDrawing);
+      document.getElementById('btn-theme').addEventListener('click', () => { state.dark = !state.dark; applyTheme(); });
+
+      // Print Preview modal
+      const printModal = document.getElementById('print-modal');
+      document.getElementById('btn-do-print').addEventListener('click', executeNativePrint);
+      document.getElementById('btn-print-as-pdf').addEventListener('click', exportPDF);
+      document.getElementById('btn-print-as-png').addEventListener('click', downloadPrintPNG);
+      document.getElementById('btn-close-print').addEventListener('click', () => printModal.classList.add('hidden'));
+      printModal.addEventListener('click', e => { if (e.target === printModal) printModal.classList.add('hidden'); });
+
+      // Coordinates modal
+      const modal = document.getElementById('coords-modal');
+      document.getElementById('btn-show-coords').addEventListener('click', () => {
+        const res = state.result;
+        if (!res || res.error) return;
+        const tbody = document.getElementById('coords-tbody');
+        tbody.innerHTML = res.coordsTable.map((row, idx) => `
+          <tr>
+            <td class="py-1 px-2 text-slate-400">${idx + 1}</td>
+            <td class="py-1 px-2 text-sky-300">${row.part}</td>
+            <td class="py-1 px-2">${row.x.toFixed(2)}</td>
+            <td class="py-1 px-2">${row.y.toFixed(2)}</td>
+          </tr>
+        `).join('');
+        modal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-coords').addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
+      document.getElementById('btn-copy-csv').addEventListener('click', () => {
+        if (!state.result) return;
+        const csv = 'STT,Manh,X_mm,Y_mm\n' + state.result.coordsTable.map((r, i) => `${i+1},"${r.part}",${r.x.toFixed(2)},${r.y.toFixed(2)}`).join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(csv).then(() => showToast('Đã sao chép bảng tọa độ CSV.', 'success')).catch(() => fallbackCopy(csv));
+        } else {
+          fallbackCopy(csv);
+        }
+      });
+
+      window.addEventListener('resize', () => { applyLayout(); });
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Đã sao chép bảng tọa độ CSV.', 'success');
+    }
+
+    // =========================================================================
+    // 9. BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('load', () => {
+      renderCategories();
+      renderShapeGrid();
+      renderParamsForm();
+      init3D();
+      init2DControls();
+      bindEvents();
+      applyTheme();
+      recalculate(true);
+      setTimeout(() => { resizeViewports(); fit2D(); }, 80);
+    });
+  })();
+  </script>
+</body>
+</html>
