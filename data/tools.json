@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14T07:05:59.593Z",
+  "updatedAt": "2026-12-14T07:06:10.370Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v3.7.2 Pro",
   "systemReleases": [
@@ -102,7 +102,7 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
-  "syncStamp": 1797231959593,
+  "syncStamp": 1797231970370,
   "allowedUsers": [],
   "categories": [
     "THF_Tools",
@@ -116,7 +116,7 @@
       "name": "Diginet ERP — Hợp nhất, Đối chiếu & Phân tích Sự cố Bảo dưỡng",
       "icon": "💻",
       "color": "#6366f1",
-      "category": "HTML Tool",
+      "category": "ERP_Tools",
       "version": "v1.0",
       "versionNote": "",
       "type": "html",
