@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T04:44:08.940Z",
+  "updatedAt": "2026-12-14T07:05:59.593Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v3.7.2 Pro",
   "systemReleases": [
@@ -102,14 +102,46 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
-  "syncStamp": 1797050648940,
+  "syncStamp": 1797231959593,
   "allowedUsers": [],
   "categories": [
     "THF_Tools",
-    "ERP_Tools"
+    "ERP_Tools",
+    "HTML Tool"
   ],
   "pins": [],
   "tools": [
+    {
+      "id": "diginet-erp-hop-nhat-doi-chieu-phan-tich-su-co-b",
+      "name": "Diginet ERP — Hợp nhất, Đối chiếu & Phân tích Sự cố Bảo dưỡng",
+      "icon": "💻",
+      "color": "#6366f1",
+      "category": "HTML Tool",
+      "version": "v1.0",
+      "versionNote": "",
+      "type": "html",
+      "visibility": "authorized",
+      "allowedEmails": [],
+      "description": "",
+      "guide": "",
+      "filePath": "tools/diginet-erp-hop-nhat-doi-chieu-phan-tich-su-co-b__v1-0.html",
+      "fileName": "",
+      "fileSize": "",
+      "url": "",
+      "openNewTab": false,
+      "versions": [
+        {
+          "version": "v1.0",
+          "note": "Phát hành lần đầu",
+          "filePath": "tools/diginet-erp-hop-nhat-doi-chieu-phan-tich-su-co-b__v1-0.html",
+          "fileName": "",
+          "fileSize": "",
+          "url": "",
+          "uploadedAt": "2026-12-14T07:05:59.535Z"
+        }
+      ],
+      "updatedAt": "2026-12-14T07:05:59.535Z"
+    },
     {
       "id": "erp-maintenance-dashboard-tra-cuu-pareto-bao-duo",
       "name": "ERP Maintenance Dashboard — Tra cứu & Pareto Bảo dưỡng",
