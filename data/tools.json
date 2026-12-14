@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14T07:06:13.870Z",
+  "updatedAt": "2026-12-14T07:06:59.628Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v3.7.2 Pro",
   "systemReleases": [
@@ -102,11 +102,11 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
-  "syncStamp": 1797231973870,
+  "syncStamp": 1797232019628,
   "allowedUsers": [],
   "categories": [
-    "THF_Tools",
-    "ERP_Tools"
+    "ERP_Tools",
+    "THF_Tools"
   ],
   "pins": [],
   "tools": [
