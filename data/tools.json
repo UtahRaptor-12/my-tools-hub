@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14T07:06:59.628Z",
+  "updatedAt": "2026-12-14T08:30:08.955Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v3.7.2 Pro",
   "systemReleases": [
@@ -102,7 +102,7 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
-  "syncStamp": 1797232019628,
+  "syncStamp": 1797237008956,
   "allowedUsers": [],
   "categories": [
     "ERP_Tools",
@@ -110,6 +110,37 @@
   ],
   "pins": [],
   "tools": [
+    {
+      "id": "khai-trien-tole-pro-sheet-metal-unfolder-cad-3d",
+      "name": "Khai Triển Tole Pro — Sheet Metal Unfolder CAD 3D",
+      "icon": "📐",
+      "color": "#ef64f2",
+      "category": "THF_Tools",
+      "version": "v1.0",
+      "versionNote": "",
+      "type": "html",
+      "visibility": "authorized",
+      "allowedEmails": [],
+      "description": "",
+      "guide": "",
+      "filePath": "tools/khai-trien-tole-pro-sheet-metal-unfolder-cad-3d__v1-0.html",
+      "fileName": "",
+      "fileSize": "",
+      "url": "",
+      "openNewTab": false,
+      "versions": [
+        {
+          "version": "v1.0",
+          "note": "Phát hành lần đầu",
+          "filePath": "tools/khai-trien-tole-pro-sheet-metal-unfolder-cad-3d__v1-0.html",
+          "fileName": "",
+          "fileSize": "",
+          "url": "",
+          "uploadedAt": "2026-12-14T08:30:08.936Z"
+        }
+      ],
+      "updatedAt": "2026-12-14T08:30:08.936Z"
+    },
     {
       "id": "diginet-erp-hop-nhat-doi-chieu-phan-tich-su-co-b",
       "name": "Diginet ERP — Hợp nhất, Đối chiếu & Phân tích Sự cố Bảo dưỡng",
