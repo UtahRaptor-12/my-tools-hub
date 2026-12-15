@@ -1,23 +1,23 @@
 {
-  "name": "Duy Tools",
+  "name": "Duy Tools — Cổng Công Cụ Thông Minh",
   "short_name": "Duy Tools",
-  "description": "Cổng công cụ HTML cá nhân & quản trị trực tiếp đồng bộ GitHub.",
-  "start_url": "./",
+  "description": "Cổng công cụ HTML & tiện ích cá nhân đồng bộ GitHub (Lõi Auto-Loader EduToolsVTS).",
+  "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#090d1a",
-  "theme_color": "#4f46e5",
+  "background_color": "#142943",
+  "theme_color": "#142943",
   "lang": "vi",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

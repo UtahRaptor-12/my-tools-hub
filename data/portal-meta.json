@@ -1,0 +1,8 @@
+{
+  "version": "v4.1.0 Pro",
+  "architecture": "EduToolsVTS-AutoLoader",
+  "targetRole": "all",
+  "note": "Áp dụng toàn diện lõi Auto-Loader, giao diện EduTools Navy, cây thư mục thanh bên và cây thư mục dự án chuẩn EduToolsVTS",
+  "updatedAt": "2026-12-15T02:56:43Z",
+  "updatedBy": "ngocduy200199@gmail.com"
+}

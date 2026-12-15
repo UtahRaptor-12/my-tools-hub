@@ -1,5 +1,5 @@
-const CACHE_NAME = 'duytools-v3.7.2';
-const CORE_ASSETS = ['./', './index.html', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'duytools-v4.1.0';
+const CORE_ASSETS = ['./', './index.html', './portal.html', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -21,35 +21,38 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Let browser handle HTML tools & binary files natively (prevents SW hangs on large tools)
   if (url.pathname.includes('/tools/') || url.pathname.includes('/files/')) return;
 
-  // Always fresh manifest & data/tools.json
-  if (url.pathname.endsWith('manifest.json') || url.pathname.endsWith('data/tools.json')) {
+  if (
+    url.pathname.endsWith('manifest.json') ||
+    url.pathname.endsWith('manifest-admin.json') ||
+    url.pathname.endsWith('version.json') ||
+    url.pathname.endsWith('data/portal-meta.json') ||
+    url.pathname.endsWith('data/tools.json')
+  ) {
     event.respondWith(
       fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request, { ignoreSearch: true }))
     );
     return;
   }
 
-  // Network-First for HTML navigation / index.html so OTA updates appear on first reload
-  const isNav = event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+  const isNav = event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/portal.html');
   if (isNav) {
     event.respondWith(
       fetch(event.request, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok && res.type === 'basic') {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy).catch(() => {}));
+            const key = url.pathname.endsWith('/portal.html') ? './portal.html' : './index.html';
+            caches.open(CACHE_NAME).then((c) => c.put(key, copy).catch(() => {}));
           }
           return res;
         })
-        .catch(() => caches.match('./index.html', { ignoreSearch: true }).then((r) => r || caches.match('./', { ignoreSearch: true })))
+        .catch(() => caches.match(event.request, { ignoreSearch: true }).then((r) => r || caches.match('./index.html', { ignoreSearch: true })))
     );
     return;
   }
 
-  // Stale-While-Revalidate for static icons & shell assets
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) =>
       cache.match(event.request, { ignoreSearch: true }).then((cached) => {
