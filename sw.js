@@ -1,4 +1,4 @@
-const CACHE_NAME = 'duytools-v4.1.0';
+const CACHE_NAME = 'duytools-v4.2.0';
 const CORE_ASSETS = ['./', './index.html', './portal.html', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -28,7 +28,8 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('manifest-admin.json') ||
     url.pathname.endsWith('version.json') ||
     url.pathname.endsWith('data/portal-meta.json') ||
-    url.pathname.endsWith('data/tools.json')
+    url.pathname.endsWith('data/tools.json') ||
+    url.pathname.endsWith('data/token-vault.json')
   ) {
     event.respondWith(
       fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request, { ignoreSearch: true }))
