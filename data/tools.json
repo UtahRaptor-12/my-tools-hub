@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T02:47:44.125Z",
+  "updatedAt": "2026-12-16T02:58:20.703Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v4.2.0 Pro",
   "systemReleases": [
@@ -117,7 +117,7 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
-  "syncStamp": 1797389264125,
+  "syncStamp": 1797389900703,
   "allowedUsers": [],
   "categories": [
     "ERP_Tools",
@@ -171,19 +171,28 @@
       "icon": "💻",
       "color": "#6366f1",
       "category": "THF_Tools",
-      "version": "v1.1",
-      "versionNote": "Tự lưu key API",
+      "version": "v1.2",
+      "versionNote": "Sửa lỗi API",
       "type": "html",
       "visibility": "authorized",
       "allowedEmails": [],
       "description": "",
       "guide": "",
-      "filePath": "tools/to-khai-vat-lieu-tiep-xuc-thuc-pham__v1-1.html",
+      "filePath": "tools/to-khai-vat-lieu-tiep-xuc-thuc-pham__v1-2.html",
       "fileName": "",
       "fileSize": "",
       "url": "",
       "openNewTab": false,
       "versions": [
+        {
+          "version": "v1.2",
+          "note": "Sửa lỗi API",
+          "filePath": "tools/to-khai-vat-lieu-tiep-xuc-thuc-pham__v1-2.html",
+          "fileName": "",
+          "fileSize": "",
+          "url": "",
+          "uploadedAt": "2026-12-16T02:58:20.686Z"
+        },
         {
           "version": "v1.1",
           "note": "Tự lưu key API",
@@ -203,7 +212,7 @@
           "uploadedAt": "2026-12-16T02:40:21.854Z"
         }
       ],
-      "updatedAt": "2026-12-16T02:47:44.108Z"
+      "updatedAt": "2026-12-16T02:58:20.686Z"
     },
     {
       "id": "diginet-erp-hop-nhat-doi-chieu-phan-tich-su-co-b",

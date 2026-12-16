@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tờ Khai Vật Liệu Tiếp Xúc Thực Phẩm — DuyTools Hub</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    :root {
+      --navy: #142943;
+      --navy-dark: #0e1e33;
+      --accent: #0ea5e9;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Live A4 Document Preview Styling (Times New Roman matching official .docx) */
+    .a4-paper {
+      font-family: 'Times New Roman', Times, Georgia, serif;
+      background: #ffffff;
+      color: #000000;
+      width: 100%;
+      max-width: 794px;
+      margin: 0 auto;
+      padding: 36px 40px;
+      box-shadow: 0 10px 30px -8px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(148, 163, 184, 0.25);
+      border-radius: 4px;
+      line-height: 1.32;
+      font-size: 13.5px;
+    }
+    .a4-paper table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 8px 0;
+      font-size: 12.2px;
+    }
+    .a4-paper table.doc-table th,
+    .a4-paper table.doc-table td {
+      border: 1px solid #1e293b;
+      padding: 5px 7px;
+      vertical-align: middle;
+    }
+    .a4-paper table.doc-table th {
+      background: #e9eef5;
+      font-weight: 700;
+      text-align: center;
+    }
+    .a4-paper .doc-section-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+    .a4-paper .doc-sub-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-top: 8px;
+      margin-bottom: 3px;
+    }
+    .a4-paper.inline-edit-on [data-edit] {
+      border-radius: 3px;
+      transition: background-color 0.12s ease, outline-color 0.12s ease;
+      cursor: text;
+    }
+    .a4-paper.inline-edit-on [data-edit]:hover {
+      background-color: rgba(14, 165, 233, 0.08);
+      outline: 1px dashed rgba(14, 165, 233, 0.55);
+      outline-offset: 1px;
+    }
+    .a4-paper.inline-edit-on [data-edit]:focus {
+      background-color: #fef9c3;
+      outline: 1.5px solid #0284c7;
+      outline-offset: 1px;
+    }
+
+    @media print {
+      body { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      .print-only-wrap {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        height: auto !important;
+      }
+      .a4-paper {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: none !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .a4-paper [data-edit] {
+        background: transparent !important;
+        outline: none !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 15mm 16mm 15mm 16mm;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVBAR (DuyTools Hub EduTools Navy Theme) -->
+  <header class="no-print sticky top-0 z-30 bg-[#142943] text-white shadow-md border-b border-slate-700/60">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0">
+          <i data-lucide="file-check-2" class="w-5 h-5 text-sky-300"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">
+            Tờ Khai Vật Liệu Tiếp Xúc Thực Phẩm
+          </h1>
+          <p class="text-[11px] text-slate-300 truncate">
+            Chuẩn 2 trang A4 (.docx) • Tự lọc QCVN 12-1/2/3/4 • Tương thích DuyTools Hub
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="btnOpenAiModal" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition cursor-pointer shadow-sm">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>Trích xuất AI / JSON</span>
+        </button>
+        <button id="btnOpenSavedModal" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-700/80 hover:bg-slate-600 text-white font-semibold text-xs transition cursor-pointer">
+          <i data-lucide="folder-open" class="w-3.5 h-3.5 text-sky-300"></i>
+          <span>Kho đã lưu (<span id="savedCountBadge">0</span>)</span>
+        </button>
+        <button id="btnSaveCurrent" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-700/80 hover:bg-slate-600 text-white font-semibold text-xs transition cursor-pointer">
+          <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-300"></i>
+          <span class="hidden sm:inline">Lưu máy này</span>
+        </button>
+        <button id="btnPrintPdf" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-700/80 hover:bg-slate-600 text-white font-semibold text-xs transition cursor-pointer">
+          <i data-lucide="printer" class="w-3.5 h-3.5 text-slate-200"></i>
+          <span class="hidden sm:inline">In / PDF</span>
+        </button>
+        <button id="btnExportDocx" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition cursor-pointer shadow-sm">
+          <i data-lucide="file-down" class="w-4 h-4"></i>
+          <span>Xuất Word (.docx)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE VIEW SWITCHER -->
+  <div class="no-print lg:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-2">
+    <button id="tabMobileEdit" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-[#142943] text-white cursor-pointer">
+      1. Nhập liệu & Mẫu
+    </button>
+    <button id="tabMobilePreview" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer">
+      2. Xem trước A4
+    </button>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 p-3 sm:p-4 items-start">
+
+    <!-- LEFT COLUMN: EDITOR FORM -->
+    <section id="editorPanel" class="no-print lg:col-span-5 xl:col-span-5 space-y-3.5">
+
+      <!-- PRESETS BAR -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="zap" class="w-4 h-4 text-sky-600"></i>
+            <h2 class="text-xs font-extrabold uppercase tracking-wide text-slate-700">Mẫu thiết bị nhanh (1-Click)</h2>
+          </div>
+          <button id="btnResetBlank" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer">
+            Làm mới trống
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-preset="conveyor" class="preset-btn text-left px-2.5 py-2 rounded-lg border border-slate-200 hover:border-sky-400 hover:bg-sky-50/70 transition cursor-pointer">
+            <div class="text-xs font-bold text-slate-800">Băng tải cong xích nhựa</div>
+            <div class="text-[10.5px] text-slate-500">Inox 304 + POM + UHMW-PE</div>
+          </button>
+          <button type="button" data-preset="fryer" class="preset-btn text-left px-2.5 py-2 rounded-lg border border-slate-200 hover:border-sky-400 hover:bg-sky-50/70 transition cursor-pointer">
+            <div class="text-xs font-bold text-slate-800">Chảo xào / Bồn gia nhiệt</div>
+            <div class="text-[10.5px] text-slate-500">Inox 304/316L + PTFE (200°C)</div>
+          </button>
+          <button type="button" data-preset="grinder" class="preset-btn text-left px-2.5 py-2 rounded-lg border border-slate-200 hover:border-sky-400 hover:bg-sky-50/70 transition cursor-pointer">
+            <div class="text-xs font-bold text-slate-800">Máy xay / Băm thực phẩm</div>
+            <div class="text-[10.5px] text-slate-500">Inox 304 + Dao 420 + Đá xay</div>
+          </button>
+          <button type="button" data-preset="tank" class="preset-btn text-left px-2.5 py-2 rounded-lg border border-slate-200 hover:border-sky-400 hover:bg-sky-50/70 transition cursor-pointer">
+            <div class="text-xs font-bold text-slate-800">Bồn cân nước / Bơm CIP</div>
+            <div class="text-[10.5px] text-slate-500">Inox 304 + Silicone/EPDM (80°C)</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- SECTION A: SUPPLIER & HEADER -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <span class="text-xs font-extrabold text-[#142943] flex items-center gap-1.5">
+            <i data-lucide="building-2" class="w-4 h-4 text-sky-600"></i>
+            Nhà cung cấp & Đơn vị nhận
+          </span>
+          <span class="text-[10.5px] text-slate-500">Header trang 1</span>
+        </div>
+        <div class="p-3.5 space-y-2.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="block sm:col-span-2">
+              <span class="font-semibold text-slate-700">Tên công ty nhà cung cấp</span>
+              <input id="inpCompanyName" type="text" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+            </label>
+            <label class="block">
+              <span class="font-semibold text-slate-700">Tên thương hiệu (khi không có logo)</span>
+              <input id="inpBrandTitle" type="text" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+            </label>
+            <label class="block">
+              <span class="font-semibold text-slate-700">Màu thương hiệu</span>
+              <div class="mt-1 flex items-center gap-2">
+                <input id="inpBrandColor" type="color" value="#1E3A5F" class="h-8 w-10 rounded border border-slate-300 cursor-pointer" />
+                <input id="inpBrandColorHex" type="text" value="#1E3A5F" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-xs uppercase" />
+              </div>
+            </label>
+          </div>
+
+          <!-- Logo upload -->
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-dashed border-slate-300 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <img id="logoThumb" src="" alt="Logo" class="hidden h-8 w-auto max-w-[84px] object-contain rounded border border-slate-200 bg-white p-0.5" />
+              <div class="min-w-0">
+                <div class="font-semibold text-slate-700">Logo nhà cung cấp (tùy chọn)</div>
+                <div id="logoStatusText" class="text-[10.5px] text-slate-500 truncate">Chưa tải logo — sẽ dùng tên thương hiệu in đậm</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-semibold text-[11px] text-slate-700 cursor-pointer">
+                Tải ảnh Logo
+                <input id="inpLogoFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              </label>
+              <button id="btnClearLogo" type="button" class="hidden px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-[11px] cursor-pointer">
+                Xóa
+              </button>
+            </div>
+          </div>
+
+          <label class="block">
+            <span class="font-semibold text-slate-700">Địa chỉ nhà cung cấp</span>
+            <input id="inpAddress" type="text" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="block">
+              <span class="font-semibold text-slate-700">Điện thoại / Hotline</span>
+              <input id="inpPhone" type="text" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+            </label>
+            <label class="block">
+              <span class="font-semibold text-slate-700 flex items-center justify-between">
+                <span>Ngày lập tờ khai</span>
+                <button id="btnTodayDate" type="button" class="text-[10.5px] text-sky-600 hover:underline font-semibold cursor-pointer">Hôm nay</button>
+              </span>
+              <input id="inpDateLine" type="text" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+            </label>
+          </div>
+          <label class="block">
+            <span class="font-semibold text-slate-700">Kính gửi (Đơn vị nhận)</span>
+            <input id="inpRecipient" type="text" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+          </label>
+        </div>
+      </div>
+
+      <!-- SECTION 1: EQUIPMENT -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200">
+          <span class="text-xs font-extrabold text-[#142943] flex items-center gap-1.5">
+            <i data-lucide="cpu" class="w-4 h-4 text-sky-600"></i>
+            1. Thông tin thiết bị (Equipment Information)
+          </span>
+        </div>
+        <div class="p-3.5 space-y-2.5 text-xs">
+          <label class="block">
+            <span class="font-semibold text-slate-700">Tên thiết bị (Việt - Anh)</span>
+            <input id="inpEqName" type="text" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+          </label>
+          <label class="block">
+            <span class="font-semibold text-slate-700">Model / Mã sản phẩm & thông số chính</span>
+            <input id="inpEqModel" type="text" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+          </label>
+          <label class="block">
+            <span class="font-semibold text-slate-700">Số Serial / Lô sản xuất (không tự bịa nếu tài liệu không ghi)</span>
+            <input id="inpEqSerial" type="text" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+          </label>
+        </div>
+      </div>
+
+      <!-- SECTION 2: MATERIALS & QCVN & CONDITIONS -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-[#142943] flex items-center gap-1.5">
+            <i data-lucide="layers" class="w-4 h-4 text-sky-600"></i>
+            2. Vật liệu tiếp xúc trực tiếp & Tiêu chuẩn QCVN
+          </span>
+          <button id="btnAddMaterial" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] cursor-pointer">
+            <i data-lucide="plus" class="w-3 h-3"></i> Thêm dòng
+          </button>
+        </div>
+        <div class="p-3.5 space-y-3 text-xs">
+          <div id="materialsContainer" class="space-y-2.5"></div>
+
+          <!-- 2b. Compliance Standards -->
+          <div class="pt-2 border-t border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-800">2b. Tiêu chuẩn tuân thủ (Chỉ giữ quy chuẩn tương ứng vật liệu)</span>
+              <button id="btnAutoDetectQcvn" type="button" class="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-[11px] cursor-pointer">
+                Tự lọc QCVN
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <label class="flex items-start gap-2 p-2 rounded-lg border border-slate-200 bg-slate-50/70 cursor-pointer">
+                <input id="chkQcvn12_3" type="checkbox" class="mt-0.5 accent-sky-600" />
+                <span><strong>QCVN 12-3:2011/BYT</strong><br><span class="text-[10.5px] text-slate-500">Kim loại (Inox SUS 304, 316L, 420)</span></span>
+              </label>
+              <label class="flex items-start gap-2 p-2 rounded-lg border border-slate-200 bg-slate-50/70 cursor-pointer">
+                <input id="chkQcvn12_1" type="checkbox" class="mt-0.5 accent-sky-600" />
+                <span><strong>QCVN 12-1:2011/BYT</strong><br><span class="text-[10.5px] text-slate-500">Nhựa tổng hợp (PTFE, POM, UHMW-PE, PU)</span></span>
+              </label>
+              <label class="flex items-start gap-2 p-2 rounded-lg border border-slate-200 bg-slate-50/70 cursor-pointer">
+                <input id="chkQcvn12_2" type="checkbox" class="mt-0.5 accent-sky-600" />
+                <span><strong>QCVN 12-2:2011/BYT</strong><br><span class="text-[10.5px] text-slate-500">Cao su / Silicone (ron, phớt, gioăng)</span></span>
+              </label>
+              <label class="flex items-start gap-2 p-2 rounded-lg border border-slate-200 bg-slate-50/70 cursor-pointer">
+                <input id="chkQcvn12_4" type="checkbox" class="mt-0.5 accent-sky-600" />
+                <span><strong>QCVN 12-4:2015/BYT</strong><br><span class="text-[10.5px] text-slate-500">Thủy tinh, gốm, sứ, đá nghiền khoáng</span></span>
+              </label>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-600">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="chkFda" type="checkbox" class="accent-slate-600" />
+                <span>Thêm FDA 21 CFR (chỉ bật nếu có chứng chỉ)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="chkEu" type="checkbox" class="accent-slate-600" />
+                <span>Thêm EU (EC) 1935/2004</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 2c. Operating Conditions -->
+          <div class="pt-2 border-t border-slate-200 space-y-2">
+            <span class="font-bold text-slate-800 block">2c. Điều kiện vận hành an toàn (Conditions of Use)</span>
+            <label class="block">
+              <span class="font-semibold text-slate-600">Loại thực phẩm tiếp xúc</span>
+              <input id="inpCondFood" type="text" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="block">
+                <span class="font-semibold text-slate-600">Nhiệt độ sử dụng tối đa</span>
+                <input id="inpCondTemp" type="text" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+              </label>
+              <label class="block">
+                <span class="font-semibold text-slate-600">Thời gian tiếp xúc tối đa</span>
+                <input id="inpCondTime" type="text" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: HYGIENIC DESIGN CRITERIA -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-[#142943] flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-sky-600"></i>
+            3. Cam kết Thiết kế Hợp vệ sinh (6 tiêu chuẩn)
+          </span>
+          <button id="btnAddCriteria" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] cursor-pointer">
+            <i data-lucide="plus" class="w-3 h-3"></i> Thêm mục
+          </button>
+        </div>
+        <div id="criteriaContainer" class="p-3.5 space-y-2.5 text-xs"></div>
+      </div>
+
+      <!-- SECTION 4: ATTACHMENTS -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200">
+          <span class="text-xs font-extrabold text-[#142943] flex items-center gap-1.5">
+            <i data-lucide="paperclip" class="w-4 h-4 text-sky-600"></i>
+            4. Tài liệu đính kèm (Attachments)
+          </span>
+        </div>
+        <div class="p-3.5 space-y-2.5 text-xs">
+          <label class="block">
+            <span class="font-semibold text-slate-700">Hồ sơ xuất xưởng / Bản vẽ / HDSD</span>
+            <textarea id="inpAttFactory" rows="2" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"></textarea>
+          </label>
+          <label class="block">
+            <span class="font-semibold text-slate-700">Chứng nhận vật liệu (CQ / Mill Test Certificate)</span>
+            <textarea id="inpAttMaterial" rows="2" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"></textarea>
+          </label>
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+            <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+              <input id="chkThirdParty" type="checkbox" class="accent-sky-600" />
+              <span>Có Phiếu kiểm nghiệm bên thứ 3 (SGS / Quatest / Eurofins)</span>
+            </label>
+            <input id="inpAttThirdParty" type="text" class="hidden w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" placeholder="Phiếu kết quả kiểm nghiệm thôi nhiễm vật liệu số: ..." />
+          </div>
+          <label class="block">
+            <span class="font-semibold text-slate-700">Tài liệu khác (nếu có)</span>
+            <input id="inpAttOther" type="text" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+          </label>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: LIVE A4 PREVIEW -->
+    <section id="previewPanel" class="print-only-wrap hidden lg:block lg:col-span-7 xl:col-span-7 lg:sticky lg:top-16">
+      <div class="no-print mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+          <button id="btnToggleInlineEdit" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] transition cursor-pointer shadow-sm" title="Bấm trực tiếp vào chữ trên trang A4 để chỉnh sửa trước khi xuất Word">
+            <i data-lucide="pencil-line" class="w-3 h-3"></i>
+            <span id="lblInlineEditState">Đang bật sửa trực tiếp trên A4</span>
+          </button>
+          <span id="previewMetaStats" class="text-[11px] text-slate-500">Bấm vào bất kỳ dòng/ô nào trên trang A4 để sửa</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btnDownloadJson" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-[11px] cursor-pointer">
+            <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Xuất JSON
+          </button>
+          <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-[11px] cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Nhập JSON
+            <input id="inpImportJson" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="lg:max-h-[calc(100vh-118px)] lg:overflow-y-auto custom-scroll pb-6">
+        <article id="a4Preview" class="a4-paper"></article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: AI EXTRACTION & COPY PROMPT / PASTE JSON -->
+  <div id="aiModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden text-xs">
+      <div class="px-5 py-3.5 bg-[#142943] text-white flex items-center justify-between">
+        <div class="font-bold text-sm flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+          <span>Trích xuất tự động từ Hồ sơ PDF / Ảnh thiết bị</span>
+        </div>
+        <button id="btnCloseAiModal" type="button" class="text-slate-300 hover:text-white font-bold text-base cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 custom-scroll">
+        <!-- Tabs -->
+        <div class="flex items-center gap-2 border-b border-slate-200 pb-2.5">
+          <button id="btnAiTabPrompt" type="button" class="px-3 py-1.5 rounded-lg bg-[#142943] text-white font-bold text-xs cursor-pointer">
+            Cách 1: Copy Prompt → Dán JSON (Miễn phí, không cần Key)
+          </button>
+          <button id="btnAiTabApi" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">
+            Cách 2: Đọc PDF/Ảnh bằng Gemini API Key
+          </button>
+        </div>
+
+        <!-- Tab 1: Prompt + Paste JSON -->
+        <div id="aiTabPromptPane" class="space-y-3">
+          <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-950 space-y-1">
+            <div class="font-bold">3 bước cực nhanh (không cần cấu hình API):</div>
+            <div>1. Bấm <strong>Copy Prompt chuẩn</strong> bên dưới rồi dán vào Gemini / ChatGPT kèm file PDF hoặc ảnh hồ sơ máy.</div>
+            <div>2. Copy đoạn mã JSON mà AI trả về, dán vào ô bên dưới.</div>
+            <div>3. Bấm <strong>Nạp JSON vào Tờ khai</strong> → kiểm tra nhanh rồi bấm <strong>Xuất Word (.docx)</strong>.</div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700">Prompt chuẩn trích xuất hồ sơ thiết bị:</span>
+            <button id="btnCopyAiPrompt" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Prompt chuẩn
+            </button>
+          </div>
+          <pre id="aiPromptPreview" class="p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[11px] max-h-36 overflow-auto custom-scroll whitespace-pre-wrap"></pre>
+
+          <label class="block">
+            <span class="font-bold text-slate-700">Dán kết quả JSON vào đây:</span>
+            <textarea id="inpPasteJson" rows="6" placeholder='{"supplier": {"company_name": "..."}, "equipment": {"name": "..."}, "materials": [...]}' class="mt-1 w-full p-2.5 rounded-xl border border-slate-300 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"></textarea>
+          </label>
+          <div class="flex justify-end gap-2">
+            <button id="btnApplyPastedJson" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i> Nạp JSON vào Tờ khai
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 2: Gemini API Direct -->
+        <div id="aiTabApiPane" class="hidden space-y-3">
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
+            API Key chỉ lưu cục bộ trên trình duyệt máy bạn (<code>localStorage</code>) và gọi thẳng tới API chính thức của Google Gemini để phân tích PDF/ảnh.
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="block sm:col-span-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="inpGeminiKey" class="font-bold text-slate-700">Gemini API Key</label>
+                <span id="lblKeySaveStatus" class="text-[10.5px] font-semibold text-slate-400">Chưa lưu Key</span>
+              </div>
+              <div class="mt-1 flex items-center gap-1.5">
+                <input id="inpGeminiKey" type="password" placeholder="AIzaSy..." autocomplete="off" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+                <button id="btnToggleKeyVis" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] shrink-0 cursor-pointer" title="Hiện / Ẩn API Key">Hiện</button>
+                <button id="btnClearGeminiKey" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-[11px] shrink-0 cursor-pointer" title="Xóa API Key đã lưu khỏi trình duyệt">Xóa Key</button>
+              </div>
+            </div>
+            <div class="block">
+              <div class="flex items-center justify-between gap-1">
+                <label for="selGeminiModel" class="font-bold text-slate-700">Model</label>
+                <button id="btnLoadGeminiModels" type="button" class="text-[10.5px] font-bold text-sky-600 hover:underline cursor-pointer" title="Lấy danh sách model khả dụng từ API Key của bạn">Quét model</button>
+              </div>
+              <select id="selGeminiModel" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Khuyên dùng)</option>
+                <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              </select>
+            </div>
+          </div>
+          <label class="block">
+            <span class="font-bold text-slate-700">Chọn file PDF hoặc Ảnh hồ sơ thiết bị (HDSD, bản vẽ, GCN xuất xưởng)</span>
+            <input id="inpAiDocFile" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" class="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-50 file:text-sky-700 file:font-bold hover:file:bg-sky-100 cursor-pointer" />
+          </label>
+          <div id="aiApiStatus" class="hidden p-2.5 rounded-lg text-xs font-medium"></div>
+          <div class="flex justify-end gap-2">
+            <button id="btnRunGeminiApi" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#142943] hover:bg-slate-800 text-white font-bold cursor-pointer">
+              <i data-lucide="wand-2" class="w-4 h-4 text-amber-300"></i> Phân tích & Tự điền Form
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SAVED DECLARATIONS LIBRARY -->
+  <div id="savedModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden text-xs">
+      <div class="px-5 py-3.5 bg-[#142943] text-white flex items-center justify-between">
+        <div class="font-bold text-sm flex items-center gap-2">
+          <i data-lucide="folder-open" class="w-4 h-4 text-sky-300"></i>
+          <span>Danh sách Tờ khai thiết bị đã lưu trên máy</span>
+        </div>
+        <button id="btnCloseSavedModal" type="button" class="text-slate-300 hover:text-white font-bold text-base cursor-pointer">✕</button>
+      </div>
+      <div id="savedListBody" class="p-4 space-y-2 overflow-y-auto flex-1 custom-scroll"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <span class="text-[11px] text-slate-500">Lưu cục bộ trên trình duyệt — mở lại sửa và xuất Word bất cứ lúc nào.</span>
+        <button id="btnCloseSavedFooter" type="button" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold cursor-pointer">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="no-print fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold text-white bg-[#142943] border border-slate-600/60 flex items-center gap-2 max-w-sm"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY_SAVED = 'duytools_fcm_declarations_v1';
+      const STORAGE_KEY_DRAFT = 'duytools_fcm_current_draft_v1';
+      const STORAGE_KEY_APIKEY = 'duytools_fcm_gemini_key_v1';
+      const STORAGE_KEY_MODEL = 'duytools_fcm_gemini_model_v1';
+
+      function getTodayVi() {
+        const d = new Date();
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        return `TP. Hồ Chí Minh, ngày ${dd} tháng ${mm} năm ${yyyy}`;
+      }
+
+      const DEFAULT_CRITERIA = [
+        {
+          criteria: 'Không có góc chết\n(No Dead Zones / Pockets)',
+          desc: 'Tất cả bề mặt tiếp xúc thực phẩm đều được thiết kế bo tròn (bán kính R ≥ 6mm), không góc nhọn 90°, không có khe hở hay hốc kẹt nguyên liệu.',
+          status: 'ĐẠT /\nPASSED'
+        },
+        {
+          criteria: 'Chất lượng mối hàn & Bề mặt\n(Smooth Welds & Surface)',
+          desc: 'Mối hàn liên tục, được mài nhẵn mịn và đánh bóng (Ra ≤ 0.8 µm), không bị rỗ khí, không có nứt nẻ hay xỉ hàn tích tụ vi sinh vật.',
+          status: 'ĐẠT /\nPASSED'
+        },
+        {
+          criteria: 'Độ dốc & Khả năng thoát nước\n(Self-Draining Ability)',
+          desc: 'Các bề mặt nằm ngang, đáy bồn chứa và máng hứng đều có độ dốc tự nhiên (≥ 3°), đảm bảo thoát nước và dung dịch rửa hoàn toàn, không đọng chất lỏng.',
+          status: 'ĐẠT /\nPASSED'
+        },
+        {
+          criteria: 'Khả năng làm sạch (CIP/COP)\n(Cleanability)',
+          desc: 'Kết cấu cho phép làm sạch tại chỗ (CIP) hoặc dễ dàng tháo lắp nhanh bằng tay không cần công cụ phức tạp để vệ sinh thủ công (COP).',
+          status: 'ĐẠT /\nPASSED'
+        },
+        {
+          criteria: 'Làm kín & Gioăng/Ron\n(Hygienic Seals & Gaskets)',
+          desc: 'Các gioăng/phớt làm kín dạng phẳng mặt, không khe hở thôi nhiễm, làm bằng cao su/silicone cấp thực phẩm (Food Grade), chịu được hóa chất tẩy rửa.',
+          status: 'ĐẠT /\nPASSED'
+        },
+        {
+          criteria: 'Cách ly dầu mỡ truyền động\n(Lubrication Isolation)',
+          desc: 'Bộ phận truyền động, motor và hộp số được cách ly hoàn toàn khỏi vùng sản phẩm; điểm tra mỡ có chắn bảo vệ và dùng mỡ thực phẩm NSF H1.',
+          status: 'ĐẠT /\nPASSED'
+        }
+      ];
+
+      const PRESETS = {
+        conveyor: {
+          supplier: {
+            company_name: 'CÔNG TY TNHH CƠ KHÍ CHẾ TẠO THIẾT BỊ THỰC PHẨM',
+            brand_title: 'CƠ KHÍ THIẾT BỊ THỰC PHẨM',
+            brand_color: '#1E3A5F',
+            logo_data_url: '',
+            logo_w: 0,
+            logo_h: 0,
+            address: 'TP. Hồ Chí Minh, Việt Nam',
+            phone: '0900 000 000'
+          },
+          recipient: 'CÔNG TY CỔ PHẦN THỰC PHẨM THIÊN HƯƠNG',
+          date_line: getTodayVi(),
+          equipment: {
+            name: 'Hệ thống Băng tải cong xích nhựa dây chuyền Phở (Curved Plastic Chain Conveyor System)',
+            model: 'BT-XN90 — Khung Inox SUS 304, xích nhựa POM cấp thực phẩm, Motor 0.75 kW / 380V',
+            serial: '[Điền số Serial / Lô sản xuất theo tem máy]'
+          },
+          materials: [
+            { part: 'Mặt xích băng tải cong', mat_type: 'Nhựa kỹ thuật cấp thực phẩm', grade: 'POM (Acetal) Food Grade', func: 'Tiếp xúc trực tiếp và vận chuyển sản phẩm thực phẩm' },
+            { part: 'Thanh dẫn hướng, ray trượt đỡ xích', mat_type: 'Nhựa kỹ thuật chịu mài mòn', grade: 'UHMW-PE (Food Grade)', func: 'Đỡ xích chạy êm, giảm ma sát, không sinh mạt bụi' },
+            { part: 'Khung máng, thành chắn sản phẩm, máng hứng', mat_type: 'Thép không gỉ (Inox)', grade: 'SUS 304', func: 'Dẫn hướng, bao che vùng sản phẩm và chống ăn mòn' },
+            { part: 'Phớt chắn bụi cổ trục truyền động', mat_type: 'Cao su tổng hợp thực phẩm', grade: 'Silicone Food Grade', func: 'Làm kín cổ trục, ngăn dầu mỡ nhiễm vào vùng thực phẩm' }
+          ],
+          standards: { qcvn1: true, qcvn2: true, qcvn3: true, qcvn4: false, fda: false, eu: false },
+          conditions: {
+            food_type: 'Thực phẩm khô, bán ẩm và thực phẩm bao gói sơ cấp (phở, mì, nguyên liệu chế biến)',
+            max_temp: '65 °C (nhiệt độ môi trường xưởng và sản phẩm sau sấy/làm nguội)',
+            max_time: 'Liên tục 8 – 16 giờ/ngày (vệ sinh cuối mỗi ca sản xuất)'
+          },
+          hygienic_criteria: JSON.parse(JSON.stringify(DEFAULT_CRITERIA)),
+          attachments: {
+            factory_docs: 'Giấy chứng nhận xuất xưởng; Bản vẽ kỹ thuật chế tạo; Tài liệu hướng dẫn vận hành & vệ sinh băng tải.',
+            material_cert: 'Chứng nhận vật liệu (CQ / Mill Test Certificate) phôi Inox SUS 304 và xích nhựa POM cấp thực phẩm.',
+            has_third_party: false,
+            third_party_report: '',
+            other: 'Tài liệu khác (nếu có): ....................................................................'
+          }
+        },
+        fryer: {
+          supplier: {
+            company_name: 'CÔNG TY TNHH CƠ KHÍ CHẾ TẠO THIẾT BỊ THỰC PHẨM',
+            brand_title: 'CƠ KHÍ THIẾT BỊ THỰC PHẨM',
+            brand_color: '#1E3A5F',
+            logo_data_url: '',
+            logo_w: 0,
+            logo_h: 0,
+            address: 'TP. Hồ Chí Minh, Việt Nam',
+            phone: '0900 000 000'
+          },
+          recipient: 'CÔNG TY CỔ PHẦN THỰC PHẨM THIÊN HƯƠNG',
+          date_line: getTodayVi(),
+          equipment: {
+            name: 'Chảo xào nhân / Bồn gia nhiệt dầu truyền nhiệt có cánh khuấy (Jacketed Cooking Kettle)',
+            model: 'CX-300L — Dung tích 300 lít, 3 lớp bảo ôn Inox SUS 304, gia nhiệt dầu truyền nhiệt',
+            serial: '[Điền số Serial / Lô sản xuất theo tem máy]'
+          },
+          materials: [
+            { part: 'Lòng chảo trong, nắp đậy, máng xả liệu', mat_type: 'Thép không gỉ (Inox)', grade: 'SUS 304 / SUS 316L', func: 'Chứa và gia nhiệt trực tiếp nguyên liệu thực phẩm' },
+            { part: 'Trục khuấy và tay cánh khuấy', mat_type: 'Thép không gỉ (Inox)', grade: 'SUS 304', func: 'Khuấy đảo đều nguyên liệu trong quá trình nấu/xào' },
+            { part: 'Lưỡi vét đáy/thành chảo & đệm van xả', mat_type: 'Nhựa chịu nhiệt cấp thực phẩm', grade: 'PTFE (Teflon) Food Grade', func: 'Vét sát đáy chống cháy khét, làm kín van xả nhiệt độ cao' },
+            { part: 'Ron nắp và phớt làm kín cổ trục', mat_type: 'Cao su chịu nhiệt thực phẩm', grade: 'Silicone Food Grade', func: 'Làm kín hơi nóng, không thôi nhiễm ở nhiệt độ cao' }
+          ],
+          standards: { qcvn1: true, qcvn2: true, qcvn3: true, qcvn4: false, fda: false, eu: false },
+          conditions: {
+            food_type: 'Thực phẩm lỏng, sệt, nước sốt, gia vị có dầu mỡ và tính axit nhẹ',
+            max_temp: '200 °C (nhiệt độ tối đa của môi chất dầu truyền nhiệt)',
+            max_time: '30 – 120 phút/mẻ (vệ sinh sạch sau mỗi mẻ hoặc cuối ca)'
+          },
+          hygienic_criteria: JSON.parse(JSON.stringify(DEFAULT_CRITERIA)),
+          attachments: {
+            factory_docs: 'Giấy chứng nhận xuất xưởng; Bản vẽ kết cấu chảo 3 lớp; Sổ tay hướng dẫn vận hành & bảo trì.',
+            material_cert: 'Chứng nhận vật liệu (CQ / Mill Test Certificate) tấm Inox SUS 304/316L và nhựa PTFE cấp thực phẩm.',
+            has_third_party: false,
+            third_party_report: '',
+            other: 'Tài liệu khác (nếu có): ....................................................................'
+          }
+        },
+        grinder: {
+          supplier: {
+            company_name: 'CÔNG TY TNHH CƠ KHÍ CHẾ TẠO THIẾT BỊ THỰC PHẨM',
+            brand_title: 'CƠ KHÍ THIẾT BỊ THỰC PHẨM',
+            brand_color: '#1E3A5F',
+            logo_data_url: '',
+            logo_w: 0,
+            logo_h: 0,
+            address: 'TP. Hồ Chí Minh, Việt Nam',
+            phone: '0900 000 000'
+          },
+          recipient: 'CÔNG TY CỔ PHẦN THỰC PHẨM THIÊN HƯƠNG',
+          date_line: getTodayVi(),
+          equipment: {
+            name: 'Máy xay nghiền thực phẩm / Tương ớt công nghiệp (Industrial Food Grinder)',
+            model: 'MX-500 — Năng suất 300–500 kg/giờ, Motor 7.5 kW / 380V, thân Inox SUS 304',
+            serial: '[Điền số Serial / Lô sản xuất theo tem máy]'
+          },
+          materials: [
+            { part: 'Phễu nạp liệu, buồng xay, máng xả thành phẩm', mat_type: 'Thép không gỉ (Inox)', grade: 'SUS 304', func: 'Chứa, dẫn nguyên liệu và bảo vệ buồng nghiền' },
+            { part: 'Cụm dao cắt / lưỡi băm sơ cấp', mat_type: 'Thép không gỉ tôi cứng', grade: 'SUS 420 / SUS 304', func: 'Cắt nhỏ nguyên liệu thực phẩm trước khi nghiền mịn' },
+            { part: 'Cặp đĩa đá nghiền tinh', mat_type: 'Đá nghiền khoáng cấp thực phẩm', grade: 'Đá Corundum thực phẩm', func: 'Nghiền mịn hỗn hợp thực phẩm, không thôi nhiễm hóa chất' },
+            { part: 'Phớt làm kín cổ trục và ron buồng xay', mat_type: 'Cao su cấp thực phẩm', grade: 'Silicone / EPDM Food Grade', func: 'Chống rò rỉ dung dịch thực phẩm xuống hộp truyền động' }
+          ],
+          standards: { qcvn1: false, qcvn2: true, qcvn3: true, qcvn4: true, fda: false, eu: false },
+          conditions: {
+            food_type: 'Thực phẩm tươi, gia vị dạng sệt (ớt, tỏi, sả, rau củ có tính axit tự nhiên)',
+            max_temp: '60 °C (nhiệt độ ma sát tự sinh trong quá trình nghiền không gia nhiệt)',
+            max_time: 'Liên tục 1 – 4 giờ/mẻ (tháo lắp rửa COP sau mỗi ca sản xuất)'
+          },
+          hygienic_criteria: JSON.parse(JSON.stringify(DEFAULT_CRITERIA)),
+          attachments: {
+            factory_docs: 'Giấy chứng nhận xuất xưởng; Bản vẽ chi tiết buồng xay; Tài liệu hướng dẫn sử dụng & tháo lắp vệ sinh.',
+            material_cert: 'Chứng nhận vật liệu (CQ / Mill Test Certificate) phôi Inox SUS 304, dao SUS 420 và đá nghiền thực phẩm.',
+            has_third_party: false,
+            third_party_report: '',
+            other: 'Tài liệu khác (nếu có): ....................................................................'
+          }
+        },
+        tank: {
+          supplier: {
+            company_name: 'CÔNG TY TNHH CƠ KHÍ CHẾ TẠO THIẾT BỊ THỰC PHẨM',
+            brand_title: 'CƠ KHÍ THIẾT BỊ THỰC PHẨM',
+            brand_color: '#1E3A5F',
+            logo_data_url: '',
+            logo_w: 0,
+            logo_h: 0,
+            address: 'TP. Hồ Chí Minh, Việt Nam',
+            phone: '0900 000 000'
+          },
+          recipient: 'CÔNG TY CỔ PHẦN THỰC PHẨM THIÊN HƯƠNG',
+          date_line: getTodayVi(),
+          equipment: {
+            name: 'Bồn cân định lượng nước & Cụm van ống vi sinh CIP (Weighing Tank & Sanitary Piping)',
+            model: 'BC-1000L — Dung tích 1000 lít, Inox SUS 304 vi sinh, van bướm Clamp, tích hợp CIP',
+            serial: '[Điền số Serial / Lô sản xuất theo tem máy]'
+          },
+          materials: [
+            { part: 'Thân bồn, đáy côn thoát liệu, nắp bán nguyệt, ống vi sinh', mat_type: 'Thép không gỉ vi sinh (Inox)', grade: 'SUS 304 (Bề mặt 2B/BA)', func: 'Chứa, định lượng nước/dung dịch thực phẩm và tuần hoàn CIP' },
+            { part: 'Quả cầu rửa CIP & thân van bướm vi sinh', mat_type: 'Thép không gỉ (Inox)', grade: 'SUS 304 / SUS 316L', func: 'Phun rửa tuần hoàn toàn bộ lòng bồn và đóng/mở dòng chảy' },
+            { part: 'Gioăng khớp nối Clamp & đệm van bướm', mat_type: 'Cao su cấp thực phẩm', grade: 'Silicone / EPDM Food Grade', func: 'Làm kín đường ống vi sinh, chịu nhiệt dung dịch tẩy rửa CIP' },
+            { part: 'Bạc trượt & đệm trục van', mat_type: 'Nhựa kỹ thuật cấp thực phẩm', grade: 'PTFE (Teflon) Food Grade', func: 'Giảm ma sát đóng mở van, không thôi nhiễm vào dung dịch' }
+          ],
+          standards: { qcvn1: true, qcvn2: true, qcvn3: true, qcvn4: false, fda: false, eu: false },
+          conditions: {
+            food_type: 'Nước sạch chế biến, dung dịch nước cốt/gia vị lỏng và dung dịch rửa CIP',
+            max_temp: '80 °C (bao gồm chu trình vệ sinh tuần hoàn CIP nước nóng)',
+            max_time: 'Liên tục trong ca sản xuất 8 – 12 giờ/ngày'
+          },
+          hygienic_criteria: JSON.parse(JSON.stringify(DEFAULT_CRITERIA)),
+          attachments: {
+            factory_docs: 'Giấy chứng nhận xuất xưởng; Bản vẽ lắp đặt bồn & sơ đồ đường ống; Hướng dẫn vận hành CIP.',
+            material_cert: 'Chứng nhận vật liệu (CQ / Mill Test Certificate) tấm/ống Inox SUS 304 vi sinh và gioăng Silicone/EPDM.',
+            has_third_party: false,
+            third_party_report: '',
+            other: 'Tài liệu khác (nếu có): ....................................................................'
+          }
+        }
+      };
+
+      const AI_EXTRACT_PROMPT = `Bạn là kỹ sư QA/QC thiết bị thực phẩm. Hãy đọc toàn bộ hồ sơ thiết bị (PDF/ảnh) tôi đính kèm và trả về DUY NHẤT một khối JSON hợp lệ (không thêm lời giải thích ngoài JSON) theo đúng cấu trúc sau:
+{
+  "supplier": {
+    "company_name": "TÊN ĐẦY ĐỦ CÔNG TY NHÀ CUNG CẤP",
+    "brand_title": "TÊN THƯƠNG HIỆU NGẮN",
+    "address": "Địa chỉ trụ sở/xưởng",
+    "phone": "Số điện thoại"
+  },
+  "recipient": "CÔNG TY CỔ PHẦN THỰC PHẨM THIÊN HƯƠNG",
+  "equipment": {
+    "name": "Tên thiết bị (Việt - Anh)",
+    "model": "Model và thông số chính (năng suất, công suất, điện áp...)",
+    "serial": "Số GCN xuất xưởng / Lô sản xuất (nếu PDF KHÔNG ghi thì để nguyên: [Điền số Serial / Lô sản xuất theo tem máy])"
+  },
+  "materials": [
+    {
+      "part": "Tên bộ phận tiếp xúc trực tiếp thực phẩm (chỉ liệt kê bộ phận tiếp xúc thực phẩm, bỏ khung chân/motor/tủ điện)",
+      "mat_type": "Loại vật liệu (Thép không gỉ / Nhựa kỹ thuật / Cao su Silicone / Đá nghiền...)",
+      "grade": "Mã vật liệu (SUS 304, SUS 316L, SUS 420, PTFE, POM, Silicone Food Grade...)",
+      "func": "Chức năng trên máy"
+    }
+  ],
+  "conditions": {
+    "food_type": "Loại thực phẩm tiếp xúc thực tế của máy",
+    "max_temp": "Nhiệt độ sử dụng tối đa phù hợp (°C)",
+    "max_time": "Thời gian tiếp xúc tối đa theo mẻ/ca"
+  },
+  "attachments": {
+    "factory_docs": "Danh sách hồ sơ xuất xưởng / bản vẽ / HDSD thực tế của máy",
+    "material_cert": "Chứng nhận vật liệu (CQ / Mill Test Certificate) tương ứng vật liệu trong bảng"
+  }
+}
+Lưu ý: Tuyệt đối không tự bịa số Serial nếu tài liệu không ghi; viết tiếng Việt chuẩn kỹ thuật.`;
+
+      const DEFAULT_DOC_TEXT = {
+        title_vi: 'TỜ KHAI PHÙ HỢP VẬT LIỆU TIẾP XÚC THỰC PHẨM',
+        title_en: '(DECLARATION OF COMPLIANCE FOR FOOD CONTACT MATERIALS)',
+        intro_vi: 'Chúng tôi, bằng văn bản này, cam kết và xác nhận rằng các bộ phận, vật liệu cấu thành nên thiết bị dưới đây do chúng tôi cung cấp cho Quý công ty hoàn toàn đáp ứng các yêu cầu về an toàn vệ sinh đối với vật liệu tiếp xúc trực tiếp với thực phẩm. Thiết bị/máy móc sản xuất thực phẩm được thiết kế và chế tạo tuân thủ nghiêm ngặt các nguyên tắc thiết kế hợp vệ sinh.',
+        intro_en: '(We hereby commit and confirm that the components and materials constituting the equipment provided to your company fully comply with safety and hygiene requirements for materials in direct contact with food. The food production equipment/machinery has been designed and manufactured in strict adherence to hygienic design principles).',
+        closing_text: 'Chúng tôi hoàn toàn chịu trách nhiệm trước pháp luật về tính chính xác của các thông tin đã khai báo trong văn bản này.',
+        sig_title: 'ĐẠI DIỆN HỢP PHÁP CỦA NHÀ CUNG CẤP',
+        sig_sub1: '(Authorized Signature & Company Stamp)',
+        sig_sub2: '(Ký, ghi rõ họ tên, chức vụ và đóng dấu)'
+      };
+
+      function ensureDocText(st) {
+        st.doc_text = Object.assign({}, DEFAULT_DOC_TEXT, st.doc_text || {});
+        if (typeof st.compliance_override !== 'string') st.compliance_override = '';
+        return st;
+      }
+
+      let inlineEditEnabled = true;
+      let state = ensureDocText(JSON.parse(JSON.stringify(PRESETS.conveyor)));
+
+      // Safe localStorage helpers
+      function lsGet(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function lsSet(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
+      function lsRemove(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (e) {}
+      }
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg, type = 'info') {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        const bg = type === 'success' ? 'bg-emerald-700' : type === 'error' ? 'bg-rose-700' : 'bg-[#142943]';
+        el.className = `no-print fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold text-white ${bg} border border-white/15 flex items-center gap-2 max-w-sm`;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+      }
+
+      function escHtml(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function escXml(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      function autoDetectQcvnFromMaterials(silent = false) {
+        const blob = state.materials
+          .map(m => `${m.part} ${m.mat_type} ${m.grade}`.toLowerCase())
+          .join(' ');
+        const hasMetal = /(inox|sus\s*304|sus\s*316|sus\s*420|thép không gỉ|kim loại|nhôm|đồng|steel|metal)/.test(blob);
+        const hasPlastic = /(nhựa|ptfe|teflon|pom|acetal|uhmw|pe|pp|pu|pvc|plastic|polymer|nylon)/.test(blob);
+        const hasRubber = /(cao su|silicone|silicon|epdm|nbr|viton|fkm|ron|gioăng|phớt|rubber|gasket|seal)/.test(blob);
+        const hasGlassCeramic = /(thủy tinh|gốm|sứ|đá xay|đá nghiền|corundum|ceramic|glass|stone)/.test(blob);
+
+        state.standards.qcvn3 = hasMetal || (!hasPlastic && !hasRubber && !hasGlassCeramic);
+        state.standards.qcvn1 = hasPlastic;
+        state.standards.qcvn2 = hasRubber;
+        state.standards.qcvn4 = hasGlassCeramic;
+        state.compliance_override = '';
+
+        syncCheckboxesFromState();
+        renderPreview();
+        saveDraft();
+        if (!silent) showToast('Đã tự động lọc QCVN theo đúng vật liệu trong Bảng 2a!', 'success');
+      }
+
+      function buildComplianceSegments() {
+        const items = [];
+        if (state.standards.qcvn3) items.push({ code: 'QCVN 12-3:2011/BYT', label: 'kim loại tiếp xúc trực tiếp với thực phẩm' });
+        if (state.standards.qcvn1) items.push({ code: 'QCVN 12-1:2011/BYT', label: 'nhựa tổng hợp tiếp xúc trực tiếp với thực phẩm' });
+        if (state.standards.qcvn2) items.push({ code: 'QCVN 12-2:2011/BYT', label: 'cao su / silicone tiếp xúc trực tiếp với thực phẩm' });
+        if (state.standards.qcvn4) items.push({ code: 'QCVN 12-4:2015/BYT', label: 'thủy tinh, gốm, sứ và đá khoáng tiếp xúc thực phẩm' });
+
+        const segs = [];
+        if (items.length > 0) {
+          segs.push({ text: 'Tuân thủ các Quy chuẩn Kỹ thuật Quốc gia (Bộ Y Tế Việt Nam): ', bold: false });
+          items.forEach((it, i) => {
+            if (i > 0) segs.push({ text: '; ', bold: false });
+            segs.push({ text: it.code, bold: true });
+            segs.push({ text: ` (${it.label})`, bold: false });
+          });
+          segs.push({ text: '.', bold: false });
+        } else {
+          segs.push({ text: 'Tuân thủ các Quy chuẩn Kỹ thuật Quốc gia của Bộ Y Tế Việt Nam về an toàn vệ sinh vật liệu tiếp xúc trực tiếp với thực phẩm.', bold: false });
+        }
+        return segs;
+      }
+
+      function syncCheckboxesFromState() {
+        document.getElementById('chkQcvn12_3').checked = !!state.standards.qcvn3;
+        document.getElementById('chkQcvn12_1').checked = !!state.standards.qcvn1;
+        document.getElementById('chkQcvn12_2').checked = !!state.standards.qcvn2;
+        document.getElementById('chkQcvn12_4').checked = !!state.standards.qcvn4;
+        document.getElementById('chkFda').checked = !!state.standards.fda;
+        document.getElementById('chkEu').checked = !!state.standards.eu;
+      }
+
+      function syncFormFromState() {
+        document.getElementById('inpCompanyName').value = state.supplier.company_name || '';
+        document.getElementById('inpBrandTitle').value = state.supplier.brand_title || '';
+        const hex = (state.supplier.brand_color || '#1E3A5F').toUpperCase();
+        document.getElementById('inpBrandColor').value = /^#[0-9A-F]{6}$/i.test(hex) ? hex : '#1E3A5F';
+        document.getElementById('inpBrandColorHex').value = hex;
+        document.getElementById('inpAddress').value = state.supplier.address || '';
+        document.getElementById('inpPhone').value = state.supplier.phone || '';
+        document.getElementById('inpDateLine').value = state.date_line || getTodayVi();
+        document.getElementById('inpRecipient').value = state.recipient || 'CÔNG TY CỔ PHẦN THỰC PHẨM THIÊN HƯƠNG';
+
+        updateLogoUI();
+
+        document.getElementById('inpEqName').value = state.equipment.name || '';
+        document.getElementById('inpEqModel').value = state.equipment.model || '';
+        document.getElementById('inpEqSerial').value = state.equipment.serial || '';
+
+        document.getElementById('inpCondFood').value = state.conditions.food_type || '';
+        document.getElementById('inpCondTemp').value = state.conditions.max_temp || '';
+        document.getElementById('inpCondTime').value = state.conditions.max_time || '';
+
+        document.getElementById('inpAttFactory').value = state.attachments.factory_docs || '';
+        document.getElementById('inpAttMaterial').value = state.attachments.material_cert || '';
+        document.getElementById('chkThirdParty').checked = !!state.attachments.has_third_party;
+        const tpInp = document.getElementById('inpAttThirdParty');
+        tpInp.value = state.attachments.third_party_report || '';
+        tpInp.classList.toggle('hidden', !state.attachments.has_third_party);
+        document.getElementById('inpAttOther').value = state.attachments.other || '';
+
+        syncCheckboxesFromState();
+        renderMaterialsEditor();
+        renderCriteriaEditor();
+        renderPreview();
+      }
+
+      function updateLogoUI() {
+        const thumb = document.getElementById('logoThumb');
+        const status = document.getElementById('logoStatusText');
+        const btnClear = document.getElementById('btnClearLogo');
+        if (state.supplier.logo_data_url) {
+          thumb.src = state.supplier.logo_data_url;
+          thumb.classList.remove('hidden');
+          btnClear.classList.remove('hidden');
+          status.textContent = 'Đã tải logo — sẽ nhúng trực tiếp vào file Word (.docx)';
+        } else {
+          thumb.src = '';
+          thumb.classList.add('hidden');
+          btnClear.classList.add('hidden');
+          status.textContent = 'Chưa tải logo — sẽ dùng tên thương hiệu in đậm';
+        }
+      }
+
+      function renderMaterialsEditor() {
+        const container = document.getElementById('materialsContainer');
+        container.innerHTML = state.materials.map((m, i) => `
+          <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 space-y-2" data-mat-idx="${i}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-[#142943] text-[11px]">Bộ phận #${i + 1}</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-mat-action="up" data-idx="${i}" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-[10px] cursor-pointer" title="Lên">↑</button>
+                <button type="button" data-mat-action="down" data-idx="${i}" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-[10px] cursor-pointer" title="Xuống">↓</button>
+                <button type="button" data-mat-action="del" data-idx="${i}" class="px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 font-bold text-[10px] cursor-pointer" title="Xóa">Xóa</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <input type="text" data-mat-field="part" data-idx="${i}" value="${escHtml(m.part)}" placeholder="Tên bộ phận tiếp xúc" class="px-2 py-1.5 rounded-md border border-slate-300 bg-white" />
+              <input type="text" data-mat-field="mat_type" data-idx="${i}" value="${escHtml(m.mat_type)}" placeholder="Loại vật liệu" class="px-2 py-1.5 rounded-md border border-slate-300 bg-white" />
+              <input type="text" data-mat-field="grade" data-idx="${i}" value="${escHtml(m.grade)}" placeholder="Mã vật liệu (VD: SUS 304)" class="px-2 py-1.5 rounded-md border border-slate-300 bg-white font-semibold" />
+              <input type="text" data-mat-field="func" data-idx="${i}" value="${escHtml(m.func)}" placeholder="Chức năng trên máy" class="px-2 py-1.5 rounded-md border border-slate-300 bg-white" />
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderCriteriaEditor() {
+        const container = document.getElementById('criteriaContainer');
+        container.innerHTML = state.hygienic_criteria.map((c, i) => `
+          <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-[#142943] text-[11px]">Tiêu chuẩn #${i + 1}</span>
+              <div class="flex items-center gap-1.5">
+                <select data-crit-field="status" data-idx="${i}" class="px-2 py-0.5 rounded border border-slate-300 bg-white text-[11px] font-bold text-emerald-700">
+                  <option value="ĐẠT /\nPASSED" ${(c.status || '').includes('ĐẠT') ? 'selected' : ''}>ĐẠT / PASSED</option>
+                  <option value="KHÔNG ÁP DỤNG /\nN/A" ${(c.status || '').includes('N/A') ? 'selected' : ''}>N/A</option>
+                </select>
+                <button type="button" data-crit-action="del" data-idx="${i}" class="px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 font-bold text-[10px] cursor-pointer">Xóa</button>
+              </div>
+            </div>
+            <input type="text" data-crit-field="criteria" data-idx="${i}" value="${escHtml((c.criteria || '').replace(/\n/g, ' | '))}" placeholder="Tên tiêu chuẩn (dùng | để xuống dòng)" class="w-full px-2 py-1.5 rounded-md border border-slate-300 bg-white font-semibold" />
+            <textarea rows="2" data-crit-field="desc" data-idx="${i}" placeholder="Mô tả chi tiết & biện pháp kỹ thuật" class="w-full px-2 py-1.5 rounded-md border border-slate-300 bg-white">${escHtml(c.desc)}</textarea>
+          </div>
+        `).join('');
+      }
+
+      function renderPreview() {
+        ensureDocText(state);
+        const el = document.getElementById('a4Preview');
+        el.classList.toggle('inline-edit-on', inlineEditEnabled);
+        const ce = inlineEditEnabled ? 'contenteditable="true" spellcheck="false"' : '';
+        const sup = state.supplier;
+        const eq = state.equipment;
+        const cond = state.conditions;
+        const att = state.attachments;
+        const dt = state.doc_text;
+        const segs = buildComplianceSegments();
+        const serialItalic = (eq.serial || '').trim().startsWith('[');
+
+        const brandColor = /^#[0-9A-F]{6}$/i.test(sup.brand_color || '') ? sup.brand_color : '#1E3A5F';
+        const logoBlock = sup.logo_data_url
+          ? `<div style="margin-bottom:4px;"><img src="${sup.logo_data_url}" alt="Logo" style="max-height:48px;max-width:165px;object-fit:contain;" /></div>`
+          : `<div ${ce} data-edit="supplier.brand_title" style="font-size:15px;font-weight:700;color:${brandColor};margin-bottom:3px;">${escHtml(sup.brand_title || sup.company_name)}</div>`;
+
+        const compHtml = state.compliance_override
+          ? escHtml(state.compliance_override)
+          : segs.map(s => s.bold ? `<strong>${escHtml(s.text)}</strong>` : escHtml(s.text)).join('');
+        const extraStds = [];
+        if (state.standards.fda) extraStds.push('Tuân thủ quy định của FDA (Hoa Kỳ) – 21 CFR (phần 170–199).');
+        if (state.standards.eu) extraStds.push('Tuân thủ quy định của Châu Âu: Regulation (EC) No 1935/2004 và (EU) No 10/2011.');
+
+        const matRows = state.materials.map((m, idx) => `
+          <tr>
+            <td style="text-align:center;font-weight:700;width:34px;">${idx + 1}</td>
+            <td ${ce} data-edit="materials.${idx}.part">${escHtml(m.part)}</td>
+            <td ${ce} data-edit="materials.${idx}.mat_type">${escHtml(m.mat_type)}</td>
+            <td ${ce} data-edit="materials.${idx}.grade">${escHtml(m.grade)}</td>
+            <td ${ce} data-edit="materials.${idx}.func">${escHtml(m.func)}</td>
+          </tr>
+        `).join('');
+
+        const critRows = state.hygienic_criteria.map((c, idx) => `
+          <tr>
+            <td style="text-align:center;font-weight:700;width:34px;">${idx + 1}</td>
+            <td ${ce} data-edit="criteria.${idx}.criteria" data-multiline="1" style="width:25%;">${escHtml(c.criteria).replace(/\n/g, '<br>')}</td>
+            <td ${ce} data-edit="criteria.${idx}.desc">${escHtml(c.desc)}</td>
+            <td ${ce} data-edit="criteria.${idx}.status" data-multiline="1" style="text-align:center;font-weight:700;width:82px;">${escHtml(c.status).replace(/\n/g, '<br>')}</td>
+          </tr>
+        `).join('');
+
+        const attLines = [];
+        if (att.factory_docs) attLines.push(`<li><span ${ce} data-edit="attachments.factory_docs">${escHtml(att.factory_docs)}</span></li>`);
+        if (att.has_third_party && att.third_party_report) attLines.push(`<li><span ${ce} data-edit="attachments.third_party_report">${escHtml(att.third_party_report)}</span></li>`);
+        if (att.material_cert) attLines.push(`<li><span ${ce} data-edit="attachments.material_cert">${escHtml(att.material_cert)}</span></li>`);
+        if (att.other) attLines.push(`<li><span ${ce} data-edit="attachments.other">${escHtml(att.other)}</span></li>`);
+
+        el.innerHTML = `
+          <table style="width:100%;border-collapse:collapse;margin-bottom:10px;">
+            <tr>
+              <td style="width:56%;vertical-align:top;padding-right:10px;font-size:12.5px;line-height:1.3;">
+                ${logoBlock}
+                <div><strong>Tên công ty / Company:</strong> <span ${ce} data-edit="supplier.company_name" style="${sup.logo_data_url ? 'font-weight:700;' : ''}">${escHtml(sup.company_name)}</span></div>
+                <div><strong>Địa chỉ / Address:</strong> <span ${ce} data-edit="supplier.address">${escHtml(sup.address)}</span></div>
+                <div><strong>Điện thoại / Phone:</strong> <span ${ce} data-edit="supplier.phone">${escHtml(sup.phone)}</span></div>
+              </td>
+              <td style="width:44%;vertical-align:top;text-align:center;font-size:12.5px;line-height:1.35;">
+                <div style="font-weight:700;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+                <div style="font-weight:700;border-bottom:1px solid #000;display:inline-block;padding-bottom:2px;margin-bottom:8px;">Độc lập – Tự do – Hạnh phúc</div>
+                <div ${ce} data-edit="date_line" style="font-style:italic;margin-top:4px;">${escHtml(state.date_line)}</div>
+              </td>
+            </tr>
+          </table>
+
+          <div style="text-align:center;margin:10px 0 8px 0;">
+            <div ${ce} data-edit="doc_text.title_vi" style="font-size:16.5px;font-weight:700;letter-spacing:0.2px;">${escHtml(dt.title_vi)}</div>
+            <div ${ce} data-edit="doc_text.title_en" style="font-size:13px;font-weight:700;font-style:italic;">${escHtml(dt.title_en)}</div>
+          </div>
+
+          <div style="margin-bottom:6px;">Kính gửi (To): <strong ${ce} data-edit="recipient">${escHtml(state.recipient)}</strong></div>
+
+          <div ${ce} data-edit="doc_text.intro_vi" style="text-align:justify;margin-bottom:4px;">${escHtml(dt.intro_vi)}</div>
+          <div ${ce} data-edit="doc_text.intro_en" style="text-align:justify;font-style:italic;margin-bottom:8px;font-size:12.8px;">${escHtml(dt.intro_en)}</div>
+
+          <div class="doc-section-title">1. Thông tin thiết bị (Equipment Information):</div>
+          <div style="margin-left:14px;margin-bottom:2px;">• <strong>Tên thiết bị (Equipment Name):</strong> <span ${ce} data-edit="equipment.name">${escHtml(eq.name)}</span></div>
+          <div style="margin-left:14px;margin-bottom:2px;">• <strong>Model/Mã sản phẩm (Model/Item code):</strong> <span ${ce} data-edit="equipment.model">${escHtml(eq.model)}</span></div>
+          <div style="margin-left:14px;margin-bottom:6px;">• <strong>Số Serial/Lô sản xuất (Serial/Lot No):</strong> <span ${ce} data-edit="equipment.serial" style="${serialItalic ? 'font-style:italic;' : ''}">${escHtml(eq.serial)}</span></div>
+
+          <div class="doc-section-title">2. Vật liệu tiếp xúc trực tiếp với thực phẩm (Direct Food Contact Materials):</div>
+          <div class="doc-sub-title">2a. Danh mục vật liệu tiếp xúc trực tiếp với thực phẩm (List of Direct Food Contact Materials):</div>
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Tên bộ phận tiếp xúc<br>(Part Name)</th>
+                <th>Loại vật liệu<br>(Material Type)</th>
+                <th>Thông số/Mã vật liệu<br>(Grade/Spec)</th>
+                <th>Chức năng trên máy<br>(Function)</th>
+              </tr>
+            </thead>
+            <tbody>${matRows}</tbody>
+          </table>
+
+          <div class="doc-sub-title">2b. Tiêu chuẩn tuân thủ (Compliance Standards):</div>
+          <div style="margin-bottom:2px;">Chúng tôi cam kết các vật liệu trên không chứa chất độc hại, không thôi nhiễm kim loại nặng hay hóa chất vào thực phẩm:</div>
+          <div style="margin-left:14px;margin-bottom:2px;">• <span ${ce} data-edit="compliance_override">${compHtml}</span></div>
+          ${extraStds.map(s => `<div style="margin-left:14px;margin-bottom:2px;">• ${escHtml(s)}</div>`).join('')}
+
+          <div class="doc-sub-title">2c. Điều kiện vận hành an toàn (Conditions of Use):</div>
+          <div style="margin-bottom:2px;">Các vật liệu trên được thiết kế tiếp xúc an toàn với thực phẩm trong điều kiện sau:</div>
+          <div style="margin-left:14px;">• <strong>Loại thực phẩm tiếp xúc (Type of food):</strong> <span ${ce} data-edit="conditions.food_type">${escHtml(cond.food_type)}</span></div>
+          <div style="margin-left:14px;">• <strong>Nhiệt độ sử dụng tối đa (Max Temperature):</strong> <span ${ce} data-edit="conditions.max_temp">${escHtml(cond.max_temp)}</span></div>
+          <div style="margin-left:14px;margin-bottom:6px;">• <strong>Thời gian tiếp xúc tối đa (Max Contact Time):</strong> <span ${ce} data-edit="conditions.max_time">${escHtml(cond.max_time)}</span></div>
+
+          <div class="doc-section-title">3. Danh mục cam kết tiêu chuẩn thiết kế hợp vệ sinh (Hygienic Design Compliance):</div>
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Tiêu chuẩn Thiết kế Vệ sinh<br>(Hygienic Design Criteria)</th>
+                <th>Mô tả chi tiết & Biện pháp kỹ thuật<br>(Detailed Technical Description)</th>
+                <th>Đánh giá<br>(Compliance)</th>
+              </tr>
+            </thead>
+            <tbody>${critRows}</tbody>
+          </table>
+
+          <div class="doc-section-title">4. Tài liệu đính kèm (Attachments):</div>
+          <div style="margin-bottom:2px;">Để chứng minh cho các cam kết trên, chúng tôi đính kèm các tài liệu sau:</div>
+          <ul style="margin:0 0 8px 20px;padding:0;list-style:disc;">${attLines.join('')}</ul>
+
+          <div ${ce} data-edit="doc_text.closing_text" style="margin-top:8px;margin-bottom:14px;text-align:justify;">${escHtml(dt.closing_text)}</div>
+
+          <table style="width:100%;border-collapse:collapse;margin-top:6px;">
+            <tr>
+              <td style="width:45%;"></td>
+              <td style="width:55%;text-align:center;vertical-align:top;">
+                <div ${ce} data-edit="doc_text.sig_title" style="font-weight:700;font-size:13.5px;">${escHtml(dt.sig_title)}</div>
+                <div ${ce} data-edit="doc_text.sig_sub1" style="font-style:italic;font-size:12.5px;">${escHtml(dt.sig_sub1)}</div>
+                <div ${ce} data-edit="doc_text.sig_sub2" style="font-style:italic;font-size:12.5px;">${escHtml(dt.sig_sub2)}</div>
+                <div style="height:72px;"></div>
+              </td>
+            </tr>
+          </table>
+        `;
+
+        const qcvnCount = [state.standards.qcvn1, state.standards.qcvn2, state.standards.qcvn3, state.standards.qcvn4].filter(Boolean).length;
+        document.getElementById('previewMetaStats').textContent =
+          `${state.materials.length} vật liệu • ${qcvnCount} QCVN • ${state.hygienic_criteria.length} tiêu chuẩn vệ sinh`;
+      }
+
+      // =========================================================================
+      // GENUINE OPENXML (.docx) BUILDER USING JSZip (2-PAGE A4, TIMES NEW ROMAN)
+      // =========================================================================
+      function dataUrlToUint8(dataUrl) {
+        const parts = dataUrl.split(',');
+        const bin = atob(parts[1] || '');
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return arr;
+      }
+
+      function rPrXml(opts = {}) {
+        const sz = Math.round((opts.size || 11) * 2);
+        const b = opts.bold ? '<w:b/><w:bCs/>' : '';
+        const it = opts.italic ? '<w:i/><w:iCs/>' : '';
+        const color = opts.color ? `<w:color w:val="${opts.color.replace('#', '')}"/>` : '';
+        return `<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/>${b}${it}${color}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>`;
+      }
+
+      function runXml(text, opts = {}) {
+        const lines = String(text == null ? '' : text).split('\n');
+        const inner = lines.map((line, i) =>
+          (i > 0 ? '<w:br/>' : '') + `<w:t xml:space="preserve">${escXml(line)}</w:t>`
+        ).join('');
+        return `<w:r>${rPrXml(opts)}${inner}</w:r>`;
+      }
+
+      function paraXml(runs, opts = {}) {
+        const align = opts.align ? `<w:jc w:val="${opts.align}"/>` : '';
+        const before = opts.before != null ? Math.round(opts.before * 20) : 20;
+        const after = opts.after != null ? Math.round(opts.after * 20) : 40;
+        const line = opts.line != null ? Math.round(opts.line * 240) : 264;
+        const keepNext = opts.keepNext ? '<w:keepNext/>' : '';
+        const indent = opts.indentLeft ? `<w:ind w:left="${opts.indentLeft}"/>` : '';
+        const borderBottom = opts.underlineBar
+          ? '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="000000"/></w:pBdr>'
+          : '';
+        return `<w:p><w:pPr>${keepNext}${borderBottom}<w:spacing w:before="${before}" w:after="${after}" w:line="${line}" w:lineRule="auto"/>${indent}${align}</w:pPr>${runs.join('')}</w:p>`;
+      }
+
+      function cellXml(paragraphsXml, widthDxa, opts = {}) {
+        const fill = opts.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${opts.fill}"/>` : '';
+        const vAlign = `<w:vAlign w:val="${opts.vAlign || 'center'}"/>`;
+        const mar = opts.noMargins
+          ? '<w:tcMar><w:top w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tcMar>'
+          : '<w:tcMar><w:top w:w="48" w:type="dxa"/><w:bottom w:w="48" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tcMar>';
+        const borders = opts.noBorders
+          ? '<w:tcBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/></w:tcBorders>'
+          : '';
+        return `<w:tc><w:tcPr><w:tcW w:w="${widthDxa}" w:type="dxa"/>${borders}${fill}${mar}${vAlign}</w:tcPr>${paragraphsXml}</w:tc>`;
+      }
+
+      function buildLogoDrawingXml(rId, cx, cy) {
+        return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="1" name="SupplierLogo"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rId}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+      }
+
+      async function exportDocx() {
+        if (typeof JSZip === 'undefined') {
+          showToast('Chưa tải được thư viện JSZip. Hãy kiểm tra kết nối mạng.', 'error');
+          return;
+        }
+        try {
+          const zip = new JSZip();
+          ensureDocText(state);
+          const sup = state.supplier;
+          const eq = state.equipment;
+          const cond = state.conditions;
+          const att = state.attachments;
+          const dt = state.doc_text;
+          const hasLogo = !!(sup.logo_data_url && sup.logo_data_url.startsWith('data:image/'));
+          let logoExt = 'png';
+          let logoMime = 'image/png';
+          let logoCx = 1050000; // ~1.15 inches
+          let logoCy = 460000;
+
+          if (hasLogo) {
+            if (sup.logo_data_url.startsWith('data:image/jpeg')) { logoExt = 'jpeg'; logoMime = 'image/jpeg'; }
+            const bytes = dataUrlToUint8(sup.logo_data_url);
+            zip.file(`word/media/logo.${logoExt}`, bytes);
+            if (sup.logo_w > 0 && sup.logo_h > 0) {
+              const maxW = 1150000; // ~1.26 in
+              const maxH = 520000;  // ~0.57 in
+              const ratio = Math.min(maxW / sup.logo_w, maxH / sup.logo_h);
+              logoCx = Math.round(sup.logo_w * ratio);
+              logoCy = Math.round(sup.logo_h * ratio);
+            }
+          }
+
+          // Header Table (9746 dxa total = 6.77 in on A4 with 0.75 in left/right margins)
+          const brandHex = (sup.brand_color || '#1E3A5F').replace('#', '').toUpperCase();
+          const leftHeaderParas = [];
+          if (hasLogo) {
+            leftHeaderParas.push(paraXml([buildLogoDrawingXml('rIdLogo', logoCx, logoCy)], { before: 0, after: 2, line: 1.0 }));
+          } else {
+            leftHeaderParas.push(paraXml([runXml(sup.brand_title || sup.company_name, { bold: true, size: 11.5, color: brandHex })], { before: 0, after: 2, line: 1.08 }));
+          }
+          leftHeaderParas.push(paraXml([
+            runXml('Tên công ty / Company: ', { bold: true, size: 10 }),
+            runXml(sup.company_name, { bold: hasLogo, size: 10 })
+          ], { before: 0, after: 1, line: 1.08 }));
+          leftHeaderParas.push(paraXml([
+            runXml('Địa chỉ / Address: ', { bold: true, size: 10 }),
+            runXml(sup.address, { size: 10 })
+          ], { before: 0, after: 1, line: 1.08 }));
+          leftHeaderParas.push(paraXml([
+            runXml('Điện thoại / Phone: ', { bold: true, size: 10 }),
+            runXml(sup.phone, { size: 10 })
+          ], { before: 0, after: 0, line: 1.08 }));
+
+          const rightHeaderParas = [
+            paraXml([runXml('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', { bold: true, size: 10 })], { align: 'center', before: 0, after: 2, line: 1.08 }),
+            paraXml([runXml('Độc lập – Tự do – Hạnh phúc', { bold: true, size: 10 })], { align: 'center', before: 0, after: 6, line: 1.08 }),
+            paraXml([runXml(state.date_line, { italic: true, size: 10 })], { align: 'center', before: 2, after: 0, line: 1.08 })
+          ];
+
+          const tblHeaderXml = `<w:tbl>
+            <w:tblPr><w:tblW w:w="9746" w:type="dxa"/><w:jc w:val="center"/>
+              <w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders>
+            </w:tblPr>
+            <w:tblGrid><w:gridCol w:w="5446"/><w:gridCol w:w="4300"/></w:tblGrid>
+            <w:tr><w:trPr><w:cantSplit/></w:trPr>
+              ${cellXml(leftHeaderParas.join(''), 5446, { vAlign: 'top', noBorders: true, noMargins: true })}
+              ${cellXml(rightHeaderParas.join(''), 4300, { vAlign: 'top', noBorders: true, noMargins: true })}
+            </w:tr>
+          </w:tbl>`;
+
+          // Table 1: Materials (widths sum to 9746 dxa)
+          const w1 = [560, 2440, 1780, 1860, 3106];
+          const t1Headers = ['STT', 'Tên bộ phận tiếp xúc\n(Part Name)', 'Loại vật liệu\n(Material Type)', 'Thông số/Mã vật liệu\n(Grade/Spec)', 'Chức năng trên máy\n(Function)'];
+          const t1HeaderRow = `<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>${
+            t1Headers.map((h, ci) => cellXml(paraXml([runXml(h, { bold: true, size: 10 })], { align: 'center', before: 1, after: 1, line: 1.05 }), w1[ci], { fill: 'E9EEF5' })).join('')
+          }</w:tr>`;
+          const t1BodyRows = state.materials.map((m, idx) => {
+            const vals = [String(idx + 1), m.part, m.mat_type, m.grade, m.func];
+            return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${
+              vals.map((v, ci) => cellXml(paraXml([runXml(v, { bold: ci === 0, size: 10 })], { align: ci === 0 ? 'center' : 'left', before: 1, after: 1, line: 1.06 }), w1[ci])).join('')
+            }</w:tr>`;
+          }).join('');
+
+          const tblBorderDef = '<w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="334155"/><w:left w:val="single" w:sz="4" w:space="0" w:color="334155"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="334155"/><w:right w:val="single" w:sz="4" w:space="0" w:color="334155"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="334155"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="334155"/></w:tblBorders>';
+
+          const tblMaterialsXml = `<w:tbl>
+            <w:tblPr><w:tblW w:w="9746" w:type="dxa"/><w:jc w:val="center"/>${tblBorderDef}</w:tblPr>
+            <w:tblGrid>${w1.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>
+            ${t1HeaderRow}${t1BodyRows}
+          </w:tbl>`;
+
+          // Table 2: Hygienic Design Criteria
+          const w2 = [540, 2340, 5566, 1300];
+          const t2Headers = ['STT', 'Tiêu chuẩn Thiết kế Vệ sinh\n(Hygienic Design Criteria)', 'Mô tả chi tiết & Biện pháp kỹ thuật\n(Detailed Technical Description)', 'Đánh giá\n(Compliance)'];
+          const t2HeaderRow = `<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>${
+            t2Headers.map((h, ci) => cellXml(paraXml([runXml(h, { bold: true, size: 10 })], { align: 'center', before: 1, after: 1, line: 1.05 }), w2[ci], { fill: 'E9EEF5' })).join('')
+          }</w:tr>`;
+          const t2BodyRows = state.hygienic_criteria.map((c, idx) => {
+            const vals = [String(idx + 1), c.criteria, c.desc, c.status];
+            return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${
+              vals.map((v, ci) => cellXml(paraXml([runXml(v, { bold: ci === 0 || ci === 3, size: 10 })], { align: (ci === 0 || ci === 3) ? 'center' : 'left', before: 1, after: 1, line: 1.06 }), w2[ci])).join('')
+            }</w:tr>`;
+          }).join('');
+
+          const tblCriteriaXml = `<w:tbl>
+            <w:tblPr><w:tblW w:w="9746" w:type="dxa"/><w:jc w:val="center"/>${tblBorderDef}</w:tblPr>
+            <w:tblGrid>${w2.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>
+            ${t2HeaderRow}${t2BodyRows}
+          </w:tbl>`;
+
+          // Signature Table
+          const sigRightParas = [
+            paraXml([runXml(dt.sig_title, { bold: true, size: 11 })], { align: 'center', before: 0, after: 1.5, keepNext: true }),
+            paraXml([runXml(dt.sig_sub1, { italic: true, size: 10 })], { align: 'center', before: 0, after: 1.5, keepNext: true }),
+            paraXml([runXml(dt.sig_sub2, { italic: true, size: 10 })], { align: 'center', before: 0, after: 0 })
+          ].join('');
+
+          const tblSigXml = `<w:tbl>
+            <w:tblPr><w:tblW w:w="9746" w:type="dxa"/><w:jc w:val="center"/>
+              <w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders>
+            </w:tblPr>
+            <w:tblGrid><w:gridCol w:w="4346"/><w:gridCol w:w="5400"/></w:tblGrid>
+            <w:tr><w:trPr><w:cantSplit/></w:trPr>
+              ${cellXml(paraXml([runXml('')], { before: 0, after: 0 }), 4346, { noBorders: true, noMargins: true })}
+              ${cellXml(sigRightParas, 5400, { vAlign: 'top', noBorders: true, noMargins: true })}
+            </w:tr>
+          </w:tbl>`;
+
+          // Compliance paragraphs
+          const segs = buildComplianceSegments();
+          const compRuns = state.compliance_override
+            ? [runXml(state.compliance_override, { size: 11 })]
+            : segs.map(s => runXml(s.text, { bold: s.bold, size: 11 }));
+          const compParas = [
+            paraXml([runXml('• ', { bold: true, size: 11 }), ...compRuns], { before: 0, after: 2, line: 1.08, indentLeft: 240 })
+          ];
+          if (state.standards.fda) {
+            compParas.push(paraXml([runXml('• Tuân thủ quy định của FDA (Hoa Kỳ) – 21 CFR (phần 170–199).', { size: 11 })], { before: 0, after: 2, line: 1.08, indentLeft: 240 }));
+          }
+          if (state.standards.eu) {
+            compParas.push(paraXml([runXml('• Tuân thủ quy định của Châu Âu: Regulation (EC) No 1935/2004 và (EU) No 10/2011.', { size: 11 })], { before: 0, after: 2, line: 1.08, indentLeft: 240 }));
+          }
+
+          // Attachments paragraphs
+          const attParas = [];
+          if (att.factory_docs) attParas.push(paraXml([runXml('• ' + att.factory_docs, { size: 11 })], { before: 0, after: 1, line: 1.08, indentLeft: 240 }));
+          if (att.has_third_party && att.third_party_report) attParas.push(paraXml([runXml('• ' + att.third_party_report, { size: 11 })], { before: 0, after: 1, line: 1.08, indentLeft: 240 }));
+          if (att.material_cert) attParas.push(paraXml([runXml('• ' + att.material_cert, { size: 11 })], { before: 0, after: 1, line: 1.08, indentLeft: 240 }));
+          if (att.other) attParas.push(paraXml([runXml('• ' + att.other, { size: 11 })], { before: 0, after: 3, line: 1.08, indentLeft: 240 }));
+
+          const serialItalic = (eq.serial || '').trim().startsWith('[');
+
+          const bodyContent = [
+            tblHeaderXml,
+            paraXml([runXml(dt.title_vi, { bold: true, size: 13.5 })], { align: 'center', before: 6, after: 2, keepNext: true }),
+            paraXml([runXml(dt.title_en, { bold: true, italic: true, size: 11 })], { align: 'center', before: 0, after: 6, keepNext: true }),
+            paraXml([runXml('Kính gửi (To): ', { size: 11 }), runXml(state.recipient, { bold: true, size: 11 })], { before: 0, after: 4 }),
+            paraXml([runXml(dt.intro_vi, { size: 11 })], { align: 'both', before: 0, after: 3, line: 1.12 }),
+            paraXml([runXml(dt.intro_en, { italic: true, size: 10.5 })], { align: 'both', before: 0, after: 5, line: 1.1 }),
+
+            paraXml([runXml('1. Thông tin thiết bị (Equipment Information):', { bold: true, size: 11 })], { before: 4, after: 2, keepNext: true }),
+            paraXml([runXml('• Tên thiết bị (Equipment Name): ', { bold: true, size: 11 }), runXml(eq.name, { size: 11 })], { before: 1, after: 1.5, line: 1.1, indentLeft: 240 }),
+            paraXml([runXml('• Model/Mã sản phẩm (Model/Item code): ', { bold: true, size: 11 }), runXml(eq.model, { size: 11 })], { before: 1, after: 1.5, line: 1.1, indentLeft: 240 }),
+            paraXml([runXml('• Số Serial/Lô sản xuất (Serial/Lot No): ', { bold: true, size: 11 }), runXml(eq.serial, { italic: serialItalic, size: 11 })], { before: 1, after: 4, line: 1.1, indentLeft: 240 }),
+
+            paraXml([runXml('2. Vật liệu tiếp xúc trực tiếp với thực phẩm (Direct Food Contact Materials):', { bold: true, size: 11 })], { before: 4, after: 2, keepNext: true }),
+            paraXml([runXml('2a. Danh mục vật liệu tiếp xúc trực tiếp với thực phẩm (List of Direct Food Contact Materials):', { bold: true, size: 11 })], { before: 1, after: 3, keepNext: true }),
+            tblMaterialsXml,
+
+            paraXml([runXml('2b. Tiêu chuẩn tuân thủ (Compliance Standards):', { bold: true, size: 11 })], { before: 5, after: 1.5, keepNext: true }),
+            paraXml([runXml('Chúng tôi cam kết các vật liệu trên không chứa chất độc hại, không thôi nhiễm kim loại nặng hay hóa chất vào thực phẩm:', { size: 11 })], { before: 0, after: 1.5, line: 1.08, keepNext: true }),
+            ...compParas,
+
+            paraXml([runXml('2c. Điều kiện vận hành an toàn (Conditions of Use):', { bold: true, size: 11 })], { before: 4, after: 1.5, keepNext: true }),
+            paraXml([runXml('Các vật liệu trên được thiết kế tiếp xúc an toàn với thực phẩm trong điều kiện sau:', { size: 11 })], { before: 0, after: 1.5, line: 1.08, keepNext: true }),
+            paraXml([runXml('• Loại thực phẩm tiếp xúc (Type of food): ', { bold: true, size: 11 }), runXml(cond.food_type, { size: 11 })], { before: 0, after: 1, line: 1.08, indentLeft: 240 }),
+            paraXml([runXml('• Nhiệt độ sử dụng tối đa (Max Temperature): ', { bold: true, size: 11 }), runXml(cond.max_temp, { size: 11 })], { before: 0, after: 1, line: 1.08, indentLeft: 240 }),
+            paraXml([runXml('• Thời gian tiếp xúc tối đa (Max Contact Time): ', { bold: true, size: 11 }), runXml(cond.max_time, { size: 11 })], { before: 0, after: 4, line: 1.08, indentLeft: 240 }),
+
+            paraXml([runXml('3. Danh mục cam kết tiêu chuẩn thiết kế hợp vệ sinh (Hygienic Design Compliance):', { bold: true, size: 11 })], { before: 4, after: 3, keepNext: true }),
+            tblCriteriaXml,
+
+            paraXml([runXml('4. Tài liệu đính kèm (Attachments):', { bold: true, size: 11 })], { before: 5, after: 1.5, keepNext: true }),
+            paraXml([runXml('Để chứng minh cho các cam kết trên, chúng tôi đính kèm các tài liệu sau:', { size: 11 })], { before: 0, after: 1.5, line: 1.08, keepNext: true }),
+            ...attParas,
+
+            paraXml([runXml(dt.closing_text, { size: 11 })], { align: 'both', before: 3, after: 6, line: 1.08, keepNext: true }),
+            tblSigXml
+          ].join('');
+
+          // A4 page: 11906 x 16838 dxa; margins top/bottom 860 dxa (~0.60 in), left/right 1080 dxa (~0.75 in)
+          const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <w:body>
+    ${bodyContent}
+    <w:sectPr>
+      <w:pgSz w:w="11906" w:h="16838"/>
+      <w:pgMar w:top="860" w:right="1080" w:bottom="860" w:left="1080" w:header="720" w:footer="720" w:gutter="0"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+          const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  ${hasLogo ? `<Default Extension="${logoExt}" ContentType="${logoMime}"/>` : ''}
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+</Types>`;
+
+          const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+          const docRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  ${hasLogo ? `<Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.${logoExt}"/>` : ''}
+</Relationships>`;
+
+          const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault>
+  </w:docDefaults>
+  <w:style w:type="paragraph" w:default="1" w:styleId="Normal">
+    <w:name w:val="Normal"/>
+    <w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>
+  </w:style>
+</w:styles>`;
+
+          zip.file('[Content_Types].xml', contentTypesXml);
+          zip.file('_rels/.rels', rootRelsXml);
+          zip.file('word/document.xml', documentXml);
+          zip.file('word/_rels/document.xml.rels', docRelsXml);
+          zip.file('word/styles.xml', stylesXml);
+
+          const blob = await zip.generateAsync({
+            type: 'blob',
+            mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+          });
+
+          const slug = (eq.name || 'Thiet_Bi')
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+            .replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 48) || 'Thiet_Bi';
+
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `To_khai_phu_hop_vat_lieu_${slug}.docx`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 15000);
+          showToast(`Đã xuất file Word: To_khai_phu_hop_vat_lieu_${slug}.docx`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Lỗi tạo file Word: ' + (err.message || err), 'error');
+        }
+      }
+
+      // =========================================================================
+      // SAVED DECLARATIONS & DRAFT PERSISTENCE
+      // =========================================================================
+      function saveDraft() {
+        lsSet(STORAGE_KEY_DRAFT, state);
+      }
+
+      function updateSavedBadge() {
+        const list = lsGet(STORAGE_KEY_SAVED, []);
+        document.getElementById('savedCountBadge').textContent = String(list.length);
+      }
+
+      function saveCurrentToLibrary() {
+        const list = lsGet(STORAGE_KEY_SAVED, []);
+        const id = 'fcm_' + Date.now();
+        const title = (state.equipment.name || 'Thiết bị chưa đặt tên').trim();
+        const entry = {
+          id,
+          title,
+          supplier: state.supplier.company_name || '',
+          updatedAt: new Date().toLocaleString('vi-VN'),
+          data: JSON.parse(JSON.stringify(state))
+        };
+        list.unshift(entry);
+        lsSet(STORAGE_KEY_SAVED, list.slice(0, 50));
+        updateSavedBadge();
+        showToast(`Đã lưu tờ khai "${title.slice(0, 40)}" vào kho!`, 'success');
+      }
+
+      function renderSavedList() {
+        const list = lsGet(STORAGE_KEY_SAVED, []);
+        const body = document.getElementById('savedListBody');
+        if (!list.length) {
+          body.innerHTML = `<div class="py-10 text-center text-slate-500">Chưa có tờ khai nào được lưu. Bấm <strong>Lưu máy này</strong> trên thanh công cụ để lưu lại.</div>`;
+          return;
+        }
+        body.innerHTML = list.map(item => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-slate-900 truncate">${escHtml(item.title)}</div>
+              <div class="text-[11px] text-slate-500 truncate">${escHtml(item.supplier)} • Lưu lúc ${escHtml(item.updatedAt)}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-saved-load="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] cursor-pointer">Mở sửa</button>
+              <button type="button" data-saved-del="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] cursor-pointer">Xóa</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function applyImportedJsonObject(obj) {
+        if (!obj || typeof obj !== 'object') throw new Error('Dữ liệu JSON không hợp lệ.');
+        if (obj.supplier) {
+          state.supplier.company_name = obj.supplier.company_name || state.supplier.company_name;
+          state.supplier.brand_title = obj.supplier.brand_title || obj.supplier.company_name || state.supplier.brand_title;
+          state.supplier.address = obj.supplier.address || state.supplier.address;
+          state.supplier.phone = obj.supplier.phone || state.supplier.phone;
+          if (obj.supplier.brand_color) state.supplier.brand_color = obj.supplier.brand_color;
+          if (obj.supplier.logo_data_url) {
+            state.supplier.logo_data_url = obj.supplier.logo_data_url;
+            state.supplier.logo_w = obj.supplier.logo_w || 0;
+            state.supplier.logo_h = obj.supplier.logo_h || 0;
+          }
+        }
+        if (obj.recipient) state.recipient = obj.recipient;
+        if (obj.date_line) state.date_line = obj.date_line;
+        if (obj.equipment) {
+          state.equipment.name = obj.equipment.name || state.equipment.name;
+          state.equipment.model = obj.equipment.model || state.equipment.model;
+          state.equipment.serial = obj.equipment.serial || '[Điền số Serial / Lô sản xuất theo tem máy]';
+        }
+        if (Array.isArray(obj.materials) && obj.materials.length > 0) {
+          state.materials = obj.materials.map(m => ({
+            part: m.part || '',
+            mat_type: m.mat_type || '',
+            grade: m.grade || '',
+            func: m.func || ''
+          }));
+        }
+        if (obj.conditions) {
+          state.conditions.food_type = obj.conditions.food_type || state.conditions.food_type;
+          state.conditions.max_temp = obj.conditions.max_temp || state.conditions.max_temp;
+          state.conditions.max_time = obj.conditions.max_time || state.conditions.max_time;
+        }
+        if (Array.isArray(obj.hygienic_criteria) && obj.hygienic_criteria.length > 0) {
+          state.hygienic_criteria = obj.hygienic_criteria;
+        }
+        if (obj.attachments) {
+          state.attachments.factory_docs = obj.attachments.factory_docs || state.attachments.factory_docs;
+          state.attachments.material_cert = obj.attachments.material_cert || state.attachments.material_cert;
+          if (obj.attachments.third_party_report) {
+            state.attachments.has_third_party = true;
+            state.attachments.third_party_report = obj.attachments.third_party_report;
+          }
+          if (obj.attachments.other) state.attachments.other = obj.attachments.other;
+        }
+        if (obj.standards) {
+          state.standards = { ...state.standards, ...obj.standards };
+        } else {
+          autoDetectQcvnFromMaterials(true);
+        }
+        syncFormFromState();
+        saveDraft();
+      }
+
+      // =========================================================================
+      // COPY CLIPBOARD FALLBACK
+      // =========================================================================
+      async function copyTextSafe(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (e) {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // =========================================================================
+      // GEMINI API DIRECT EXTRACTION
+      // =========================================================================
+      function readFileAsBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const res = String(reader.result || '');
+            resolve(res.split(',')[1] || '');
+          };
+          reader.onerror = () => reject(new Error('Không đọc được file.'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function fetchAvailableGeminiModels(key, silent = false) {
+        const sel = document.getElementById('selGeminiModel');
+        if (!key) {
+          if (!silent) showToast('Vui lòng nhập Gemini API Key trước khi quét model.', 'error');
+          return [];
+        }
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const data = await r.json();
+          const models = (data.models || [])
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map(m => String(m.name || '').replace(/^models\//, ''))
+            .filter(name => /^gemini/i.test(name) && !/embedding|imagen|veo|tts|audio/i.test(name));
+          if (!models.length) return [];
+
+          // Sort best flash-lite / flash models first
+          const score = n => {
+            if (/flash-lite/i.test(n)) return 0;
+            if (/flash/i.test(n)) return 1;
+            return 2;
+          };
+          models.sort((a, b) => score(a) - score(b) || b.localeCompare(a));
+
+          const prev = sel.value;
+          sel.innerHTML = models.map((m, idx) => `<option value="${escHtml(m)}">${escHtml(m)}${idx === 0 ? ' (Khuyên dùng)' : ''}</option>`).join('');
+          if (models.includes(prev)) sel.value = prev;
+          else sel.value = models[0];
+          lsSet(STORAGE_KEY_MODEL, sel.value);
+          if (!silent) showToast(`Đã tìm thấy ${models.length} model khả dụng (${sel.value}).`, 'success');
+          return models;
+        } catch (e) {
+          if (!silent) showToast('Không quét được danh sách model: ' + (e.message || e), 'error');
+          return [];
+        }
+      }
+
+      async function callGeminiOnce(key, model, mimeType, b64) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+        return fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: AI_EXTRACT_PROMPT },
+                { inline_data: { mime_type: mimeType, data: b64 } }
+              ]
+            }],
+            generationConfig: { temperature: 0.1 }
+          })
+        });
+      }
+
+      async function runGeminiExtraction() {
+        const key = (document.getElementById('inpGeminiKey').value || '').trim();
+        const selModel = document.getElementById('selGeminiModel');
+        let model = selModel.value || 'gemini-3.5-flash-lite';
+        const fileInp = document.getElementById('inpAiDocFile');
+        const statusEl = document.getElementById('aiApiStatus');
+
+        const setStatus = (msg, cls) => {
+          statusEl.className = `p-2.5 rounded-lg text-xs font-semibold ${cls}`;
+          statusEl.textContent = msg;
+          statusEl.classList.remove('hidden');
+        };
+
+        if (!key) {
+          setStatus('Vui lòng nhập Gemini API Key (hoặc chuyển sang Cách 1 miễn phí không cần Key).', 'bg-rose-50 text-rose-700 border border-rose-200');
+          return;
+        }
+        if (!fileInp.files || !fileInp.files[0]) {
+          setStatus('Vui lòng chọn 1 file PDF hoặc ảnh hồ sơ thiết bị.', 'bg-rose-50 text-rose-700 border border-rose-200');
+          return;
+        }
+
+        lsSet(STORAGE_KEY_APIKEY, key);
+        const file = fileInp.files[0];
+        if (file.size > 15 * 1024 * 1024) {
+          setStatus('File lớn hơn 15 MB. Hãy nén nhẹ hơn hoặc dùng Cách 1 (Copy Prompt).', 'bg-rose-50 text-rose-700 border border-rose-200');
+          return;
+        }
+
+        setStatus(`Đang gửi hồ sơ tới ${model} để trích xuất thông số và vật liệu...`, 'bg-sky-50 text-sky-800 border border-sky-200');
+        try {
+          const b64 = await readFileAsBase64(file);
+          const mimeType = file.type || 'application/pdf';
+          let resp = await callGeminiOnce(key, model, mimeType, b64);
+
+          // Auto-fallback if current model returns 404 (deprecated or unavailable for this key)
+          if (resp.status === 404) {
+            const errTxt404 = await resp.text();
+            const matches = Array.from(errTxt404.matchAll(/models\/(gemini-[a-zA-Z0-9.\-]+)/gi)).map(m => m[1]);
+            let fallbackModel = matches.find(m => m && m !== model) || '';
+            if (!fallbackModel) {
+              const avail = await fetchAvailableGeminiModels(key, true);
+              fallbackModel = avail.find(m => m !== model) || '';
+            }
+            if (fallbackModel) {
+              model = fallbackModel;
+              if (!Array.from(selModel.options).some(o => o.value === model)) {
+                const opt = document.createElement('option');
+                opt.value = model;
+                opt.textContent = `${model} (Tự chọn)`;
+                selModel.prepend(opt);
+              }
+              selModel.value = model;
+              lsSet(STORAGE_KEY_MODEL, model);
+              setStatus(`Model cũ không khả dụng — đang tự chuyển sang ${model} và thử lại...`, 'bg-amber-50 text-amber-900 border border-amber-200');
+              resp = await callGeminiOnce(key, model, mimeType, b64);
+            } else {
+              throw new Error(`HTTP 404: ${errTxt404.slice(0, 220)}`);
+            }
+          }
+
+          if (!resp.ok) {
+            const errTxt = await resp.text();
+            throw new Error(`HTTP ${resp.status}: ${errTxt.slice(0, 220)}`);
+          }
+          const json = await resp.json();
+          const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const match = rawText.match(/\{[\s\S]*\}/);
+          if (!match) throw new Error('AI không trả về khối JSON hợp lệ.');
+          const parsed = JSON.parse(match[0]);
+          applyImportedJsonObject(parsed);
+          document.getElementById('aiModal').classList.add('hidden');
+          showToast(`Đã trích xuất hồ sơ bằng ${model} và tự lọc QCVN thành công!`, 'success');
+        } catch (err) {
+          setStatus('Không thể gọi API: ' + (err.message || err) + '. Bạn có thể bấm "Quét model" hoặc dùng Cách 1 (Copy Prompt → Dán JSON).', 'bg-rose-50 text-rose-700 border border-rose-200');
+        }
+      }
+
+      // =========================================================================
+      // BIND EVENTS
+      // =========================================================================
+      function bindEvents() {
+        // Text input bindings
+        const bindVal = (id, setter) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('input', () => {
+            setter(el.value);
+            renderPreview();
+            saveDraft();
+          });
+        };
+
+        bindVal('inpCompanyName', v => state.supplier.company_name = v);
+        bindVal('inpBrandTitle', v => state.supplier.brand_title = v);
+        bindVal('inpAddress', v => state.supplier.address = v);
+        bindVal('inpPhone', v => state.supplier.phone = v);
+        bindVal('inpDateLine', v => state.date_line = v);
+        bindVal('inpRecipient', v => state.recipient = v);
+        bindVal('inpEqName', v => state.equipment.name = v);
+        bindVal('inpEqModel', v => state.equipment.model = v);
+        bindVal('inpEqSerial', v => state.equipment.serial = v);
+        bindVal('inpCondFood', v => state.conditions.food_type = v);
+        bindVal('inpCondTemp', v => state.conditions.max_temp = v);
+        bindVal('inpCondTime', v => state.conditions.max_time = v);
+        bindVal('inpAttFactory', v => state.attachments.factory_docs = v);
+        bindVal('inpAttMaterial', v => state.attachments.material_cert = v);
+        bindVal('inpAttThirdParty', v => state.attachments.third_party_report = v);
+        bindVal('inpAttOther', v => state.attachments.other = v);
+
+        // Brand color sync
+        document.getElementById('inpBrandColor').addEventListener('input', e => {
+          state.supplier.brand_color = e.target.value.toUpperCase();
+          document.getElementById('inpBrandColorHex').value = state.supplier.brand_color;
+          renderPreview();
+          saveDraft();
+        });
+        document.getElementById('inpBrandColorHex').addEventListener('input', e => {
+          const val = e.target.value.trim();
+          state.supplier.brand_color = val;
+          if (/^#[0-9A-F]{6}$/i.test(val)) document.getElementById('inpBrandColor').value = val;
+          renderPreview();
+          saveDraft();
+        });
+
+        document.getElementById('btnTodayDate').addEventListener('click', () => {
+          state.date_line = getTodayVi();
+          document.getElementById('inpDateLine').value = state.date_line;
+          renderPreview();
+          saveDraft();
+        });
+
+        // Logo upload
+        document.getElementById('inpLogoFile').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              // Convert to clean PNG with white background (matches prepare_logo)
+              const canvas = document.createElement('canvas');
+              const scale = Math.min(1, 600 / Math.max(img.width, img.height, 1));
+              canvas.width = Math.max(1, Math.round(img.width * scale));
+              canvas.height = Math.max(1, Math.round(img.height * scale));
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              state.supplier.logo_data_url = canvas.toDataURL('image/png');
+              state.supplier.logo_w = canvas.width;
+              state.supplier.logo_h = canvas.height;
+              updateLogoUI();
+              renderPreview();
+              saveDraft();
+              showToast('Đã tải logo nhà cung cấp!', 'success');
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btnClearLogo').addEventListener('click', () => {
+          state.supplier.logo_data_url = '';
+          state.supplier.logo_w = 0;
+          state.supplier.logo_h = 0;
+          updateLogoUI();
+          renderPreview();
+          saveDraft();
+        });
+
+        // Checkboxes QCVN & Third-party
+        const bindChk = (id, setter) => {
+          document.getElementById(id).addEventListener('change', e => {
+            setter(e.target.checked);
+            renderPreview();
+            saveDraft();
+          });
+        };
+        bindChk('chkQcvn12_3', v => { state.standards.qcvn3 = v; state.compliance_override = ''; });
+        bindChk('chkQcvn12_1', v => { state.standards.qcvn1 = v; state.compliance_override = ''; });
+        bindChk('chkQcvn12_2', v => { state.standards.qcvn2 = v; state.compliance_override = ''; });
+        bindChk('chkQcvn12_4', v => { state.standards.qcvn4 = v; state.compliance_override = ''; });
+        bindChk('chkFda', v => state.standards.fda = v);
+        bindChk('chkEu', v => state.standards.eu = v);
+
+        document.getElementById('chkThirdParty').addEventListener('change', e => {
+          state.attachments.has_third_party = e.target.checked;
+          const tpInp = document.getElementById('inpAttThirdParty');
+          tpInp.classList.toggle('hidden', !e.target.checked);
+          if (e.target.checked && !state.attachments.third_party_report) {
+            state.attachments.third_party_report = 'Phiếu kết quả kiểm nghiệm thôi nhiễm vật liệu (SGS/Quatest/Eurofins). Số biên bản: ...............';
+            tpInp.value = state.attachments.third_party_report;
+          }
+          renderPreview();
+          saveDraft();
+        });
+
+        document.getElementById('btnAutoDetectQcvn').addEventListener('click', () => autoDetectQcvnFromMaterials(false));
+
+        // Materials delegation
+        document.getElementById('btnAddMaterial').addEventListener('click', () => {
+          state.materials.push({ part: '', mat_type: 'Thép không gỉ (Inox)', grade: 'SUS 304', func: '' });
+          renderMaterialsEditor();
+          renderPreview();
+          saveDraft();
+        });
+
+        document.getElementById('materialsContainer').addEventListener('input', e => {
+          const field = e.target.dataset.matField;
+          const idx = Number(e.target.dataset.idx);
+          if (!field || Number.isNaN(idx) || !state.materials[idx]) return;
+          state.materials[idx][field] = e.target.value;
+          renderPreview();
+          saveDraft();
+        });
+
+        document.getElementById('materialsContainer').addEventListener('click', e => {
+          const btn = e.target.closest('[data-mat-action]');
+          if (!btn) return;
+          const action = btn.dataset.matAction;
+          const idx = Number(btn.dataset.idx);
+          if (action === 'del') {
+            if (state.materials.length <= 1) {
+              showToast('Cần giữ tối thiểu 1 dòng vật liệu.', 'error');
+              return;
+            }
+            state.materials.splice(idx, 1);
+          } else if (action === 'up' && idx > 0) {
+            [state.materials[idx - 1], state.materials[idx]] = [state.materials[idx], state.materials[idx - 1]];
+          } else if (action === 'down' && idx < state.materials.length - 1) {
+            [state.materials[idx + 1], state.materials[idx]] = [state.materials[idx], state.materials[idx + 1]];
+          }
+          renderMaterialsEditor();
+          renderPreview();
+          saveDraft();
+        });
+
+        // Criteria delegation
+        document.getElementById('btnAddCriteria').addEventListener('click', () => {
+          state.hygienic_criteria.push({ criteria: 'Tiêu chuẩn bổ sung\n(Additional Criteria)', desc: '', status: 'ĐẠT /\nPASSED' });
+          renderCriteriaEditor();
+          renderPreview();
+          saveDraft();
+        });
+
+        document.getElementById('criteriaContainer').addEventListener('input', e => {
+          const field = e.target.dataset.critField;
+          const idx = Number(e.target.dataset.idx);
+          if (!field || Number.isNaN(idx) || !state.hygienic_criteria[idx]) return;
+          state.hygienic_criteria[idx][field] = field === 'criteria' ? e.target.value.replace(/\s*\|\s*/g, '\n') : e.target.value;
+          renderPreview();
+          saveDraft();
+        });
+
+        document.getElementById('criteriaContainer').addEventListener('change', e => {
+          const field = e.target.dataset.critField;
+          const idx = Number(e.target.dataset.idx);
+          if (field !== 'status' || Number.isNaN(idx) || !state.hygienic_criteria[idx]) return;
+          state.hygienic_criteria[idx].status = e.target.value;
+          renderPreview();
+          saveDraft();
+        });
+
+        document.getElementById('criteriaContainer').addEventListener('click', e => {
+          const btn = e.target.closest('[data-crit-action="del"]');
+          if (!btn) return;
+          const idx = Number(btn.dataset.idx);
+          if (state.hygienic_criteria.length <= 1) return;
+          state.hygienic_criteria.splice(idx, 1);
+          renderCriteriaEditor();
+          renderPreview();
+          saveDraft();
+        });
+
+        // Presets
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.preset;
+            if (!PRESETS[key]) return;
+            const keepLogo = state.supplier.logo_data_url;
+            const keepW = state.supplier.logo_w;
+            const keepH = state.supplier.logo_h;
+            state = JSON.parse(JSON.stringify(PRESETS[key]));
+            state.date_line = getTodayVi();
+            if (keepLogo) {
+              state.supplier.logo_data_url = keepLogo;
+              state.supplier.logo_w = keepW;
+              state.supplier.logo_h = keepH;
+            }
+            syncFormFromState();
+            saveDraft();
+            showToast('Đã nạp mẫu thiết bị! Bạn có thể chỉnh sửa trực tiếp.', 'success');
+          });
+        });
+
+        document.getElementById('btnResetBlank').addEventListener('click', () => {
+          state = {
+            supplier: { company_name: '', brand_title: '', brand_color: '#1E3A5F', logo_data_url: '', logo_w: 0, logo_h: 0, address: '', phone: '' },
+            recipient: 'CÔNG TY CỔ PHẦN THỰC PHẨM THIÊN HƯƠNG',
+            date_line: getTodayVi(),
+            equipment: { name: '', model: '', serial: '[Điền số Serial / Lô sản xuất theo tem máy]' },
+            materials: [{ part: '', mat_type: 'Thép không gỉ (Inox)', grade: 'SUS 304', func: '' }],
+            standards: { qcvn1: false, qcvn2: false, qcvn3: true, qcvn4: false, fda: false, eu: false },
+            conditions: { food_type: '', max_temp: '', max_time: '' },
+            hygienic_criteria: JSON.parse(JSON.stringify(DEFAULT_CRITERIA)),
+            attachments: { factory_docs: 'Giấy chứng nhận xuất xưởng; Bản vẽ kỹ thuật; Tài liệu hướng dẫn sử dụng.', material_cert: 'Chứng nhận vật liệu (CQ / Mill Test Certificate) phôi Inox SUS 304.', has_third_party: false, third_party_report: '', other: 'Tài liệu khác (nếu có): ....................................................................' }
+          };
+          syncFormFromState();
+          saveDraft();
+          showToast('Đã làm mới biểu mẫu trống.', 'info');
+        });
+
+        // Export / Print / Save / JSON
+        document.getElementById('btnExportDocx').addEventListener('click', exportDocx);
+        document.getElementById('btnPrintPdf').addEventListener('click', () => window.print());
+        document.getElementById('btnSaveCurrent').addEventListener('click', saveCurrentToLibrary);
+
+        document.getElementById('btnDownloadJson').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'to-khai-vat-lieu.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          showToast('Đã tải file cấu hình JSON!', 'success');
+        });
+
+        document.getElementById('inpImportJson').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || '{}'));
+              applyImportedJsonObject(parsed);
+              showToast('Đã nạp dữ liệu từ file JSON!', 'success');
+            } catch (err) {
+              showToast('File JSON không đúng định dạng.', 'error');
+            }
+          };
+          reader.readAsText(file, 'utf-8');
+          e.target.value = '';
+        });
+
+        // AI Modal
+        const aiModal = document.getElementById('aiModal');
+        document.getElementById('aiPromptPreview').textContent = AI_EXTRACT_PROMPT;
+        const inpKey = document.getElementById('inpGeminiKey');
+        const lblKeyStatus = document.getElementById('lblKeySaveStatus');
+        const selModel = document.getElementById('selGeminiModel');
+        const btnToggleVis = document.getElementById('btnToggleKeyVis');
+        const btnClearKey = document.getElementById('btnClearGeminiKey');
+
+        function updateKeyStatusUI(val) {
+          if (val && val.trim()) {
+            lblKeyStatus.textContent = '✓ Đã tự lưu cục bộ';
+            lblKeyStatus.className = 'text-[10.5px] font-bold text-emerald-600';
+          } else {
+            lblKeyStatus.textContent = 'Chưa lưu Key';
+            lblKeyStatus.className = 'text-[10.5px] font-semibold text-slate-400';
+          }
+        }
+
+        inpKey.addEventListener('input', () => {
+          const val = inpKey.value.trim();
+          if (val) lsSet(STORAGE_KEY_APIKEY, val);
+          else lsRemove(STORAGE_KEY_APIKEY);
+          updateKeyStatusUI(val);
+        });
+
+        selModel.addEventListener('change', () => {
+          lsSet(STORAGE_KEY_MODEL, selModel.value);
+        });
+
+        document.getElementById('btnLoadGeminiModels').addEventListener('click', () => {
+          fetchAvailableGeminiModels(inpKey.value.trim(), false);
+        });
+
+        btnToggleVis.addEventListener('click', () => {
+          const isPwd = inpKey.type === 'password';
+          inpKey.type = isPwd ? 'text' : 'password';
+          btnToggleVis.textContent = isPwd ? 'Ẩn' : 'Hiện';
+        });
+
+        btnClearKey.addEventListener('click', () => {
+          inpKey.value = '';
+          inpKey.type = 'password';
+          btnToggleVis.textContent = 'Hiện';
+          lsRemove(STORAGE_KEY_APIKEY);
+          updateKeyStatusUI('');
+          showToast('Đã xóa Gemini API Key khỏi trình duyệt.', 'info');
+        });
+
+        document.getElementById('btnOpenAiModal').addEventListener('click', () => {
+          const savedKey = lsGet(STORAGE_KEY_APIKEY, '');
+          inpKey.value = savedKey;
+          updateKeyStatusUI(savedKey);
+          const savedModel = lsGet(STORAGE_KEY_MODEL, '');
+          if (savedModel && Array.from(selModel.options).some(o => o.value === savedModel)) {
+            selModel.value = savedModel;
+          }
+          aiModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCloseAiModal').addEventListener('click', () => aiModal.classList.add('hidden'));
+        aiModal.addEventListener('click', e => { if (e.target === aiModal) aiModal.classList.add('hidden'); });
+
+        const tabPrompt = document.getElementById('btnAiTabPrompt');
+        const tabApi = document.getElementById('btnAiTabApi');
+        const panePrompt = document.getElementById('aiTabPromptPane');
+        const paneApi = document.getElementById('aiTabApiPane');
+        tabPrompt.addEventListener('click', () => {
+          panePrompt.classList.remove('hidden');
+          paneApi.classList.add('hidden');
+          tabPrompt.className = 'px-3 py-1.5 rounded-lg bg-[#142943] text-white font-bold text-xs cursor-pointer';
+          tabApi.className = 'px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer';
+        });
+        tabApi.addEventListener('click', () => {
+          paneApi.classList.remove('hidden');
+          panePrompt.classList.add('hidden');
+          tabApi.className = 'px-3 py-1.5 rounded-lg bg-[#142943] text-white font-bold text-xs cursor-pointer';
+          tabPrompt.className = 'px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer';
+        });
+
+        document.getElementById('btnCopyAiPrompt').addEventListener('click', async () => {
+          const ok = await copyTextSafe(AI_EXTRACT_PROMPT);
+          showToast(ok ? 'Đã copy Prompt chuẩn! Dán vào Gemini/ChatGPT kèm file hồ sơ máy.' : 'Không thể copy tự động.', ok ? 'success' : 'error');
+        });
+
+        document.getElementById('btnApplyPastedJson').addEventListener('click', () => {
+          const raw = (document.getElementById('inpPasteJson').value || '').trim();
+          if (!raw) {
+            showToast('Hãy dán đoạn JSON trước khi nạp.', 'error');
+            return;
+          }
+          try {
+            const match = raw.match(/\{[\s\S]*\}/);
+            const parsed = JSON.parse(match ? match[0] : raw);
+            applyImportedJsonObject(parsed);
+            aiModal.classList.add('hidden');
+            document.getElementById('inpPasteJson').value = '';
+            showToast('Đã nạp JSON vào biểu mẫu & tự lọc QCVN!', 'success');
+          } catch (err) {
+            showToast('JSON chưa hợp lệ: ' + err.message, 'error');
+          }
+        });
+
+        document.getElementById('btnRunGeminiApi').addEventListener('click', runGeminiExtraction);
+
+        // Saved Modal
+        const savedModal = document.getElementById('savedModal');
+        document.getElementById('btnOpenSavedModal').addEventListener('click', () => {
+          renderSavedList();
+          savedModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCloseSavedModal').addEventListener('click', () => savedModal.classList.add('hidden'));
+        document.getElementById('btnCloseSavedFooter').addEventListener('click', () => savedModal.classList.add('hidden'));
+        savedModal.addEventListener('click', e => { if (e.target === savedModal) savedModal.classList.add('hidden'); });
+
+        document.getElementById('savedListBody').addEventListener('click', e => {
+          const loadBtn = e.target.closest('[data-saved-load]');
+          const delBtn = e.target.closest('[data-saved-del]');
+          const list = lsGet(STORAGE_KEY_SAVED, []);
+          if (loadBtn) {
+            const found = list.find(x => x.id === loadBtn.dataset.savedLoad);
+            if (found && found.data) {
+              state = JSON.parse(JSON.stringify(found.data));
+              syncFormFromState();
+              saveDraft();
+              savedModal.classList.add('hidden');
+              showToast('Đã mở lại tờ khai đã lưu!', 'success');
+            }
+          } else if (delBtn) {
+            const next = list.filter(x => x.id !== delBtn.dataset.savedDel);
+            lsSet(STORAGE_KEY_SAVED, next);
+            updateSavedBadge();
+            renderSavedList();
+            showToast('Đã xóa bản lưu.', 'info');
+          }
+        });
+
+        // Toggle Inline Edit on A4 Preview
+        const btnToggleInline = document.getElementById('btnToggleInlineEdit');
+        const lblInline = document.getElementById('lblInlineEditState');
+        btnToggleInline.addEventListener('click', () => {
+          inlineEditEnabled = !inlineEditEnabled;
+          lblInline.textContent = inlineEditEnabled ? 'Đang bật sửa trực tiếp trên A4' : 'Đang khóa xem trước (bấm để sửa)';
+          btnToggleInline.className = inlineEditEnabled
+            ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] transition cursor-pointer shadow-sm'
+            : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-[11px] transition cursor-pointer';
+          renderPreview();
+          showToast(inlineEditEnabled ? 'Đã bật chỉnh sửa trực tiếp trên trang A4.' : 'Đã chuyển sang chế độ chỉ xem trước.', 'info');
+        });
+
+        // Two-way sync when editing directly inside #a4Preview (without re-rendering preview so cursor stays put)
+        const a4El = document.getElementById('a4Preview');
+        const formInputMap = {
+          'supplier.brand_title': 'inpBrandTitle',
+          'supplier.company_name': 'inpCompanyName',
+          'supplier.address': 'inpAddress',
+          'supplier.phone': 'inpPhone',
+          'date_line': 'inpDateLine',
+          'recipient': 'inpRecipient',
+          'equipment.name': 'inpEqName',
+          'equipment.model': 'inpEqModel',
+          'equipment.serial': 'inpEqSerial',
+          'conditions.food_type': 'inpCondFood',
+          'conditions.max_temp': 'inpCondTemp',
+          'conditions.max_time': 'inpCondTime',
+          'attachments.factory_docs': 'inpAttFactory',
+          'attachments.third_party_report': 'inpAttThirdParty',
+          'attachments.material_cert': 'inpAttMaterial',
+          'attachments.other': 'inpAttOther'
+        };
+
+        function syncInlineEditTarget(target) {
+          const path = target && target.dataset && target.dataset.edit;
+          if (!path) return;
+          const isMulti = target.dataset.multiline === '1';
+          const rawVal = isMulti
+            ? (target.innerText || '').replace(/\r\n/g, '\n').replace(/\n+$/, '')
+            : (target.innerText || '').replace(/\r?\n/g, ' ').trim();
+
+          ensureDocText(state);
+          const parts = path.split('.');
+          if (parts[0] === 'materials' && parts.length === 3) {
+            const idx = Number(parts[1]);
+            const fld = parts[2];
+            if (state.materials[idx]) {
+              state.materials[idx][fld] = rawVal;
+              const inp = document.querySelector(`[data-mat-field="${fld}"][data-idx="${idx}"]`);
+              if (inp) inp.value = rawVal;
+            }
+          } else if (parts[0] === 'criteria' && parts.length === 3) {
+            const idx = Number(parts[1]);
+            const fld = parts[2];
+            if (state.hygienic_criteria[idx]) {
+              state.hygienic_criteria[idx][fld] = rawVal;
+              const inp = document.querySelector(`[data-crit-field="${fld}"][data-idx="${idx}"]`);
+              if (inp) inp.value = fld === 'criteria' ? rawVal.replace(/\n/g, ' | ') : rawVal;
+            }
+          } else if (parts[0] === 'doc_text' && parts.length === 2) {
+            state.doc_text[parts[1]] = rawVal;
+          } else if (path === 'compliance_override') {
+            state.compliance_override = rawVal;
+          } else if (parts.length === 2 && state[parts[0]]) {
+            state[parts[0]][parts[1]] = rawVal;
+            const formId = formInputMap[path];
+            if (formId) {
+              const el = document.getElementById(formId);
+              if (el) el.value = rawVal;
+            }
+          } else if (parts.length === 1) {
+            state[path] = rawVal;
+            const formId = formInputMap[path];
+            if (formId) {
+              const el = document.getElementById(formId);
+              if (el) el.value = rawVal;
+            }
+          }
+          saveDraft();
+        }
+
+        a4El.addEventListener('input', e => {
+          const target = e.target.closest('[data-edit]');
+          if (target) syncInlineEditTarget(target);
+        });
+
+        a4El.addEventListener('keydown', e => {
+          const target = e.target.closest('[data-edit]');
+          if (!target) return;
+          if (e.key === 'Enter' && target.dataset.multiline !== '1') {
+            e.preventDefault();
+            target.blur();
+          }
+        });
+
+        // Mobile tabs
+        const tabEdit = document.getElementById('tabMobileEdit');
+        const tabPrev = document.getElementById('tabMobilePreview');
+        const editorPanel = document.getElementById('editorPanel');
+        const previewPanel = document.getElementById('previewPanel');
+        tabEdit.addEventListener('click', () => {
+          editorPanel.classList.remove('hidden');
+          previewPanel.classList.add('hidden');
+          tabEdit.className = 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-[#142943] text-white cursor-pointer';
+          tabPrev.className = 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer';
+        });
+        tabPrev.addEventListener('click', () => {
+          editorPanel.classList.add('hidden');
+          previewPanel.classList.remove('hidden');
+          tabPrev.className = 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-[#142943] text-white cursor-pointer';
+          tabEdit.className = 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer';
+        });
+      }
+
+      // Init
+      const savedDraft = lsGet(STORAGE_KEY_DRAFT, null);
+      if (savedDraft && savedDraft.supplier && savedDraft.equipment && Array.isArray(savedDraft.materials)) {
+        state = savedDraft;
+      }
+      bindEvents();
+      syncFormFromState();
+      updateSavedBadge();
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        lucide.createIcons();
+      }
+    })();
+  </script>
+</body>
+</html>
