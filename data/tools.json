@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T02:40:31.626Z",
+  "updatedAt": "2026-12-16T02:40:35.751Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v4.2.0 Pro",
   "systemReleases": [
@@ -117,7 +117,7 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
-  "syncStamp": 1797388831626,
+  "syncStamp": 1797388835751,
   "allowedUsers": [],
   "categories": [
     "ERP_Tools",
@@ -125,37 +125,6 @@
   ],
   "pins": [],
   "tools": [
-    {
-      "id": "to-khai-vat-lieu-tiep-xuc-thuc-pham",
-      "name": "Tờ Khai Vật Liệu Tiếp Xúc Thực Phẩm",
-      "icon": "💻",
-      "color": "#6366f1",
-      "category": "THF_Tools",
-      "version": "v1.0",
-      "versionNote": "",
-      "type": "html",
-      "visibility": "authorized",
-      "allowedEmails": [],
-      "description": "",
-      "guide": "",
-      "filePath": "tools/to-khai-vat-lieu-tiep-xuc-thuc-pham__v1-0.html",
-      "fileName": "",
-      "fileSize": "",
-      "url": "",
-      "openNewTab": false,
-      "versions": [
-        {
-          "version": "v1.0",
-          "note": "Phát hành lần đầu",
-          "filePath": "tools/to-khai-vat-lieu-tiep-xuc-thuc-pham__v1-0.html",
-          "fileName": "",
-          "fileSize": "",
-          "url": "",
-          "uploadedAt": "2026-12-16T02:40:21.854Z"
-        }
-      ],
-      "updatedAt": "2026-12-16T02:40:21.854Z"
-    },
     {
       "id": "khai-trien-tole-pro-sheet-metal-unfolder-cad-3d",
       "name": "Khai Triển Tole Pro — Sheet Metal Unfolder CAD 3D",
@@ -195,6 +164,37 @@
         }
       ],
       "updatedAt": "2026-12-14T08:51:08.457Z"
+    },
+    {
+      "id": "to-khai-vat-lieu-tiep-xuc-thuc-pham",
+      "name": "Tờ Khai Vật Liệu Tiếp Xúc Thực Phẩm",
+      "icon": "💻",
+      "color": "#6366f1",
+      "category": "THF_Tools",
+      "version": "v1.0",
+      "versionNote": "",
+      "type": "html",
+      "visibility": "authorized",
+      "allowedEmails": [],
+      "description": "",
+      "guide": "",
+      "filePath": "tools/to-khai-vat-lieu-tiep-xuc-thuc-pham__v1-0.html",
+      "fileName": "",
+      "fileSize": "",
+      "url": "",
+      "openNewTab": false,
+      "versions": [
+        {
+          "version": "v1.0",
+          "note": "Phát hành lần đầu",
+          "filePath": "tools/to-khai-vat-lieu-tiep-xuc-thuc-pham__v1-0.html",
+          "fileName": "",
+          "fileSize": "",
+          "url": "",
+          "uploadedAt": "2026-12-16T02:40:21.854Z"
+        }
+      ],
+      "updatedAt": "2026-12-16T02:40:21.854Z"
     },
     {
       "id": "diginet-erp-hop-nhat-doi-chieu-phan-tich-su-co-b",
