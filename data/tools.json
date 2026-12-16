@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T02:40:21.879Z",
+  "updatedAt": "2026-12-16T02:40:31.626Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v4.2.0 Pro",
   "systemReleases": [
@@ -117,12 +117,11 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
-  "syncStamp": 1797388821879,
+  "syncStamp": 1797388831626,
   "allowedUsers": [],
   "categories": [
     "ERP_Tools",
-    "THF_Tools",
-    "HTML Tool"
+    "THF_Tools"
   ],
   "pins": [],
   "tools": [
@@ -131,7 +130,7 @@
       "name": "Tờ Khai Vật Liệu Tiếp Xúc Thực Phẩm",
       "icon": "💻",
       "color": "#6366f1",
-      "category": "HTML Tool",
+      "category": "THF_Tools",
       "version": "v1.0",
       "versionNote": "",
       "type": "html",
