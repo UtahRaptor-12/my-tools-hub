@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Duy Tools — Đang khởi động...</title>
   <meta name="theme-color" content="#142943" id="al-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,7 +13,7 @@
     (function () {
       const qs = new URLSearchParams(window.location.search);
       const isAdminMode = qs.get('mode') === 'admin' || window.location.hash === '#admin';
-      const manifestHref = isAdminMode ? './manifest-admin.json?v=4.2.0' : './manifest.json?v=4.2.0';
+      const manifestHref = isAdminMode ? './manifest-admin.json?v=4.3.0' : './manifest.json?v=4.3.0';
       const link = document.createElement('link');
       link.rel = 'manifest';
       link.href = manifestHref;
@@ -111,7 +111,7 @@
     <img src="./icons/icon-192.png" alt="Duy Tools" class="logo" onerror="this.onerror=null;this.src='./icon-192.png'" />
     <div class="spin"></div>
     <div class="title" id="alTitle">Đang nạp Duy Tools Hub...</div>
-    <div class="badge" id="alBadge">EduToolsVTS Core · v4.2.0 Pro</div>
+    <div class="badge" id="alBadge">EduToolsVTS Core · v4.3.0 Pro</div>
     <div id="loaderMsg" class="sub">Kiểm tra phiên bản mới nhất</div>
     <a id="safeModeBtn" class="safe-link" href="./?safe=1">Vào chế độ An toàn (Safe Mode)</a>
   </div>
@@ -340,11 +340,11 @@
           if (isValidPortalHtml(html)) {
             await idbPutPortal({
               html: html,
-              version: (remoteMeta && remoteMeta.version) || 'v4.2.0 Pro',
+              version: (remoteMeta && remoteMeta.version) || 'v4.3.0 Pro',
               updatedAt: remoteStamp || new Date().toISOString(),
               targetRole: 'all'
             });
-            renderPortal(html, { source: 'hosting-bundled', version: (remoteMeta && remoteMeta.version) || 'v4.2.0 Pro' });
+            renderPortal(html, { source: 'hosting-bundled', version: (remoteMeta && remoteMeta.version) || 'v4.3.0 Pro' });
             return;
           }
         }
