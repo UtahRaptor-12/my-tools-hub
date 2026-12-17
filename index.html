@@ -9,11 +9,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>
     (function () {
       const qs = new URLSearchParams(window.location.search);
       const isAdminMode = qs.get('mode') === 'admin' || window.location.hash === '#admin';
-      const manifestHref = isAdminMode ? './manifest-admin.json?v=4.3.0' : './manifest.json?v=4.3.0';
+      const manifestHref = isAdminMode ? './manifest-admin.json?v=4.3.2' : './manifest.json?v=4.3.2';
       const link = document.createElement('link');
       link.rel = 'manifest';
       link.href = manifestHref;
@@ -121,7 +122,7 @@
       const safeMode = qs.get('safe') === '1';
       const isAdminUrl = qs.get('mode') === 'admin' || window.location.hash === '#admin';
       const ADMIN_EMAIL = 'ngocduy200199@gmail.com';
-      const DEFAULT_GH = { owner: 'ngocduy200199-max', repo: 'my-tools-hub', branch: 'main' };
+      const DEFAULT_GH = { owner: 'UtahRaptor-12', repo: 'my-tools-hub', branch: 'main' };
       const DB_NAME = 'DuyTools_OTA_DB';
       const DB_VER = 1;
       const STORE_PORTAL = 'portal_cache';
@@ -144,8 +145,16 @@
           const raw = localStorage.getItem('duytools_cfg_v1');
           if (raw) {
             const p = JSON.parse(raw);
+            let owner = (p.owner || DEFAULT_GH.owner).trim();
+            if (owner.toLowerCase() === 'ngocduy200199-max') {
+              owner = DEFAULT_GH.owner;
+              try {
+                p.owner = owner;
+                localStorage.setItem('duytools_cfg_v1', JSON.stringify(p));
+              } catch (_) {}
+            }
             return {
-              owner: (p.owner || DEFAULT_GH.owner).trim(),
+              owner,
               repo: (p.repo || DEFAULT_GH.repo).trim(),
               branch: (p.branch || DEFAULT_GH.branch).trim()
             };
