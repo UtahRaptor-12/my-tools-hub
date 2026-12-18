@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T08:50:42.664Z",
+  "updatedAt": "2026-12-18T08:50:46.545Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v4.3.2 Pro",
   "systemReleases": [
@@ -133,11 +133,9 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
-  "syncStamp": 1797583842664,
+  "syncStamp": 1797583846545,
   "allowedUsers": [],
   "categories": [
-    "HTML Tool",
-    "Công việc / CAD",
     "THF_Tools",
     "ERP_Tools"
   ],
