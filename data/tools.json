@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T04:03:37.924Z",
+  "updatedAt": "2026-12-23T04:03:50.174Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v4.4.1 Pro",
   "systemReleases": [
@@ -149,7 +149,7 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
-  "syncStamp": 1797998617924,
+  "syncStamp": 1797998630174,
   "allowedUsers": [
     {
       "email": "ngocduy123789@gmail.com",
@@ -352,19 +352,28 @@
       "icon": "💻",
       "color": "#6366f1",
       "category": "ERP_Tools",
-      "version": "v1.1",
+      "version": "v1.2",
       "versionNote": "Cập nhật v1.1",
       "type": "html",
-      "visibility": "authorized",
+      "visibility": "admin",
       "allowedEmails": [],
       "description": "Lấy dữ liệu từ trang ERP không cho xuất excel",
       "guide": "",
-      "filePath": "tools/lay-du-lieu-tu-man-hinh__v1-1.html",
+      "filePath": "tools/lay-du-lieu-tu-man-hinh__v1-2.html",
       "fileName": "",
       "fileSize": "",
       "url": "",
       "openNewTab": false,
       "versions": [
+        {
+          "version": "v1.2",
+          "note": "Cập nhật v1.1",
+          "filePath": "tools/lay-du-lieu-tu-man-hinh__v1-2.html",
+          "fileName": "",
+          "fileSize": "",
+          "url": "",
+          "uploadedAt": "2026-12-23T04:03:50.156Z"
+        },
         {
           "version": "v1.1",
           "note": "Cập nhật v1.1",
@@ -384,7 +393,7 @@
           "uploadedAt": "2026-12-12T01:58:20.910Z"
         }
       ],
-      "updatedAt": "2026-12-12T04:08:09.435Z"
+      "updatedAt": "2026-12-23T04:03:50.156Z"
     },
     {
       "id": "mo-phong-thf",
