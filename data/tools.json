@@ -1,9 +1,17 @@
 {
-  "updatedAt": "2026-12-23T04:10:54.549Z",
+  "updatedAt": "2026-12-23T04:11:52.905Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v4.4.2 Pro",
   "latestTargetRole": "all",
   "systemReleases": [
+    {
+      "version": "v4.4.2 Pro",
+      "note": "Cập nhật 11 file từ ZIP",
+      "targetRole": "all",
+      "filesCount": 11,
+      "updatedAt": "2026-12-23T04:11:52.905Z",
+      "updatedBy": "ngocduy200199@gmail.com"
+    },
     {
       "version": "v4.4.2 Pro",
       "note": "Cập nhật 11 file từ ZIP",
