@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T04:03:08.537Z",
+  "updatedAt": "2026-12-23T04:03:22.707Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v4.4.1 Pro",
   "systemReleases": [
@@ -149,7 +149,7 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
-  "syncStamp": 1797998588537,
+  "syncStamp": 1797998602707,
   "allowedUsers": [
     {
       "email": "ngocduy123789@gmail.com",
@@ -383,19 +383,28 @@
       "icon": "🤖",
       "color": "#4f46e5",
       "category": "THF_Tools",
-      "version": "v1.3",
+      "version": "v1.4",
       "versionNote": "",
       "type": "html",
-      "visibility": "authorized",
+      "visibility": "admin",
       "allowedEmails": [],
       "description": "",
       "guide": "",
-      "filePath": "tools/mo-phong-thf__v1-3.html",
+      "filePath": "tools/mo-phong-thf__v1-4.html",
       "fileName": "",
       "fileSize": "",
       "url": "",
       "openNewTab": false,
       "versions": [
+        {
+          "version": "v1.4",
+          "note": "Cập nhật mới",
+          "filePath": "tools/mo-phong-thf__v1-4.html",
+          "fileName": "",
+          "fileSize": "",
+          "url": "",
+          "uploadedAt": "2026-12-23T04:03:22.691Z"
+        },
         {
           "version": "v1.3",
           "note": "Cập nhật mới",
@@ -433,7 +442,7 @@
           "uploadedAt": "2026-12-11T05:57:33.583Z"
         }
       ],
-      "updatedAt": "2026-12-11T08:39:01.943Z"
+      "updatedAt": "2026-12-23T04:03:22.691Z"
     }
   ]
 }
