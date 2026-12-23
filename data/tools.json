@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T04:03:22.707Z",
+  "updatedAt": "2026-12-23T04:03:37.924Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v4.4.1 Pro",
   "systemReleases": [
@@ -149,7 +149,7 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
-  "syncStamp": 1797998602707,
+  "syncStamp": 1797998617924,
   "allowedUsers": [
     {
       "email": "ngocduy123789@gmail.com",
@@ -294,19 +294,28 @@
       "icon": "💻",
       "color": "#6366f1",
       "category": "ERP_Tools",
-      "version": "v1.2",
+      "version": "v1.3",
       "versionNote": "Cập nhật v1.2",
       "type": "html",
-      "visibility": "authorized",
+      "visibility": "admin",
       "allowedEmails": [],
       "description": "",
       "guide": "",
-      "filePath": "tools/diginet-erp-hop-nhat-doi-chieu-phan-tich-su-co-b__v1-2.html",
+      "filePath": "tools/diginet-erp-hop-nhat-doi-chieu-phan-tich-su-co-b__v1-3.html",
       "fileName": "",
       "fileSize": "",
       "url": "",
       "openNewTab": false,
       "versions": [
+        {
+          "version": "v1.3",
+          "note": "Cập nhật v1.2",
+          "filePath": "tools/diginet-erp-hop-nhat-doi-chieu-phan-tich-su-co-b__v1-3.html",
+          "fileName": "",
+          "fileSize": "",
+          "url": "",
+          "uploadedAt": "2026-12-23T04:03:37.893Z"
+        },
         {
           "version": "v1.2",
           "note": "Cập nhật v1.2",
@@ -335,7 +344,7 @@
           "uploadedAt": "2026-12-14T07:05:59.535Z"
         }
       ],
-      "updatedAt": "2026-12-15T04:32:31.779Z"
+      "updatedAt": "2026-12-23T04:03:37.893Z"
     },
     {
       "id": "lay-du-lieu-tu-man-hinh",
