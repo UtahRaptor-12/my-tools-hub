@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T04:02:16.855Z",
+  "updatedAt": "2026-12-23T04:02:51.397Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v4.4.1 Pro",
   "systemReleases": [
@@ -149,7 +149,7 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
-  "syncStamp": 1797998536855,
+  "syncStamp": 1797998571397,
   "allowedUsers": [
     {
       "email": "ngocduy123789@gmail.com",
@@ -169,19 +169,28 @@
       "icon": "📐",
       "color": "#ef64f2",
       "category": "THF_Tools",
-      "version": "v1.3",
+      "version": "v1.4",
       "versionNote": "Cập nhật v1.3",
       "type": "html",
-      "visibility": "authorized",
+      "visibility": "selected",
       "allowedEmails": [],
       "description": "",
       "guide": "",
-      "filePath": "tools/khai-trien-tole-pro-sheet-metal-unfolder-cad-3d__v1-3.html",
+      "filePath": "tools/khai-trien-tole-pro-sheet-metal-unfolder-cad-3d__v1-4.html",
       "fileName": "",
       "fileSize": "",
       "url": "",
       "openNewTab": false,
       "versions": [
+        {
+          "version": "v1.4",
+          "note": "Cập nhật v1.3",
+          "filePath": "tools/khai-trien-tole-pro-sheet-metal-unfolder-cad-3d__v1-4.html",
+          "fileName": "",
+          "fileSize": "",
+          "url": "",
+          "uploadedAt": "2026-12-23T04:02:51.326Z"
+        },
         {
           "version": "v1.3",
           "note": "Cập nhật v1.3",
@@ -219,7 +228,7 @@
           "uploadedAt": "2026-12-14T08:30:08.936Z"
         }
       ],
-      "updatedAt": "2026-12-23T04:01:13.312Z"
+      "updatedAt": "2026-12-23T04:02:51.326Z"
     },
     {
       "id": "to-khai-vat-lieu-tiep-xuc-thuc-pham",
