@@ -1,8 +1,7 @@
 {
-  "updatedAt": "2026-12-23T03:57:19.742Z",
+  "updatedAt": "2026-12-23T03:58:09.049Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v4.4.1 Pro",
-  "latestTargetRole": "all",
   "systemReleases": [
     {
       "version": "v4.4.1 Pro",
@@ -150,7 +149,13 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
+  "syncStamp": 1797998289049,
   "allowedUsers": [],
+  "categories": [
+    "THF_Tools",
+    "ERP_Tools"
+  ],
+  "pins": [],
   "tools": [
     {
       "id": "khai-trien-tole-pro-sheet-metal-unfolder-cad-3d",
