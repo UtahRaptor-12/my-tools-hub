@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Duy Tools — Đang khởi động...</title>
-  <meta name="theme-color" content="#142943" id="al-theme-color" />
+  <meta name="theme-color" content="#0284c7" id="al-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -14,7 +14,7 @@
     (function () {
       const qs = new URLSearchParams(window.location.search);
       const isAdminMode = qs.get('mode') === 'admin' || window.location.hash === '#admin';
-      const manifestHref = isAdminMode ? './manifest-admin.json?v=4.3.2' : './manifest.json?v=4.3.2';
+      const manifestHref = isAdminMode ? './manifest-admin.json?v=4.4.0' : './manifest.json?v=4.4.0';
       const link = document.createElement('link');
       link.rel = 'manifest';
       link.href = manifestHref;
@@ -22,7 +22,7 @@
       if (isAdminMode) {
         document.title = 'Duy Tools Admin — Đang khởi động...';
         const tc = document.getElementById('al-theme-color');
-        if (tc) tc.setAttribute('content', '#d97706');
+        if (tc) tc.setAttribute('content', '#4f46e5');
       }
       if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
         window.addEventListener('load', () => {
@@ -73,7 +73,7 @@
       width: 34px;
       height: 34px;
       border: 3px solid rgba(255, 255, 255, 0.18);
-      border-top-color: #34d399;
+      border-top-color: #38bdf8;
       border-radius: 50%;
       margin: 0 auto 14px;
       animation: sp 0.75s linear infinite;
