@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T04:01:13.357Z",
+  "updatedAt": "2026-12-23T04:02:16.855Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v4.4.1 Pro",
   "systemReleases": [
@@ -149,8 +149,14 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
-  "syncStamp": 1797998473357,
-  "allowedUsers": [],
+  "syncStamp": 1797998536855,
+  "allowedUsers": [
+    {
+      "email": "ngocduy123789@gmail.com",
+      "note": "",
+      "addedAt": "2026-12-23T04:02:16.853Z"
+    }
+  ],
   "categories": [
     "THF_Tools",
     "ERP_Tools"
