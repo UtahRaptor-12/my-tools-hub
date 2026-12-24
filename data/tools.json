@@ -1,9 +1,17 @@
 {
-  "updatedAt": "2026-12-23T04:14:27.935Z",
+  "updatedAt": "2026-12-24T01:19:42.637Z",
   "updatedBy": "ngocduy200199@gmail.com",
-  "latestSystemVersion": "v4.4.2 Pro",
+  "latestSystemVersion": "v4.5.0 Pro",
   "latestTargetRole": "all",
   "systemReleases": [
+    {
+      "version": "v4.5.0 Pro",
+      "note": "Cập nhật 11 file từ ZIP",
+      "targetRole": "all",
+      "filesCount": 11,
+      "updatedAt": "2026-12-24T01:19:42.637Z",
+      "updatedBy": "ngocduy200199@gmail.com"
+    },
     {
       "version": "v4.4.2 Pro",
       "note": "Cập nhật 11 file từ ZIP",
@@ -145,19 +153,12 @@
       "filesCount": 7,
       "updatedAt": "2026-12-11T06:11:53.572Z",
       "updatedBy": "ngocduy200199@gmail.com"
-    },
-    {
-      "version": "v3.3.0 Pro",
-      "note": "Chuẩn hóa & dọn sạch lịch sử hệ thống",
-      "filesCount": 6,
-      "updatedAt": "2026-12-11T04:50:00.444Z",
-      "updatedBy": "ngocduy200199@gmail.com"
     }
   ],
   "theme": {
-    "preset": "giatui-sky",
-    "accent": "#0284c7",
-    "layout": "grid-3",
+    "preset": "nordic-minimal",
+    "accent": "#0f172a",
+    "layout": "list",
     "blur": 8,
     "overlay": 17,
     "showStats": true,
