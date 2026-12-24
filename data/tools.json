@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T06:55:58.824Z",
+  "updatedAt": "2026-12-24T06:56:01.395Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v4.5.0 Pro",
   "systemReleases": [
@@ -182,17 +182,12 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
-  "syncStamp": 1798095358824,
+  "syncStamp": 1798095361395,
   "allowedUsers": [
     {
       "email": "ngocduy123789@gmail.com",
       "note": "",
       "addedAt": "2026-12-23T04:02:16.853Z"
-    },
-    {
-      "email": "nguyenducthinh1004@gmail.com",
-      "note": "",
-      "addedAt": "2026-12-23T04:13:06.112Z"
     },
     {
       "email": "nguyenducthinhh1004@gmail.com",
