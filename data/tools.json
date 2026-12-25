@@ -1,8 +1,7 @@
 {
-  "updatedAt": "2026-12-25T02:29:07.736Z",
+  "updatedAt": "2026-12-25T02:37:47.616Z",
   "updatedBy": "ngocduy200199@gmail.com",
   "latestSystemVersion": "v4.6.0 Pro",
-  "latestTargetRole": "all",
   "systemReleases": [
     {
       "version": "v4.6.0 Pro",
@@ -184,11 +183,27 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
+  "syncStamp": 1798166267616,
+  "security": {
+    "loginLocked": false,
+    "loginLockMessage": "Hệ thống đang tạm khóa đăng nhập để bảo trì. Vui lòng thử lại sau!",
+    "loginLockedAt": "",
+    "loginLockedBy": ""
+  },
+  "firebaseConfig": null,
   "allowedUsers": [
     {
       "email": "ngocduy123789@gmail.com",
       "note": "",
-      "addedAt": "2026-12-23T04:02:16.853Z"
+      "addedAt": "2026-12-23T04:02:16.853Z",
+      "toolAccess": {
+        "khai-trien-tole-pro-sheet-metal-unfolder-cad-3d": {
+          "enabled": true,
+          "mode": "permanent",
+          "expiresAt": null,
+          "updatedAt": "2026-12-25T02:37:47.003Z"
+        }
+      }
     },
     {
       "email": "nguyenducthinhh1004@gmail.com",
@@ -196,6 +211,11 @@
       "addedAt": "2026-12-24T06:55:58.822Z"
     }
   ],
+  "categories": [
+    "THF_Tools",
+    "ERP_Tools"
+  ],
+  "pins": [],
   "tools": [
     {
       "id": "khai-trien-tole-pro-sheet-metal-unfolder-cad-3d",
