@@ -1,8 +1,17 @@
 {
-  "updatedAt": "2026-12-24T06:56:10.402Z",
+  "updatedAt": "2026-12-25T02:29:07.736Z",
   "updatedBy": "ngocduy200199@gmail.com",
-  "latestSystemVersion": "v4.5.0 Pro",
+  "latestSystemVersion": "v4.6.0 Pro",
+  "latestTargetRole": "all",
   "systemReleases": [
+    {
+      "version": "v4.6.0 Pro",
+      "note": "Cập nhật 4 file từ ZIP",
+      "targetRole": "all",
+      "filesCount": 4,
+      "updatedAt": "2026-12-25T02:29:07.736Z",
+      "updatedBy": "ngocduy200199@gmail.com"
+    },
     {
       "version": "v4.5.0 Pro",
       "note": "Cập nhật 11 file từ ZIP",
@@ -145,13 +154,6 @@
       "filesCount": 7,
       "updatedAt": "2026-12-11T06:12:12.872Z",
       "updatedBy": "ngocduy200199@gmail.com"
-    },
-    {
-      "version": "v3.3.1 Pro",
-      "note": "Cập nhật 7 file từ ZIP",
-      "filesCount": 7,
-      "updatedAt": "2026-12-11T06:11:53.572Z",
-      "updatedBy": "ngocduy200199@gmail.com"
     }
   ],
   "theme": {
@@ -182,7 +184,6 @@
     "customTextColor": "#f8fafc",
     "customMutedColor": "#94a3b8"
   },
-  "syncStamp": 1798095370402,
   "allowedUsers": [
     {
       "email": "ngocduy123789@gmail.com",
@@ -195,11 +196,6 @@
       "addedAt": "2026-12-24T06:55:58.822Z"
     }
   ],
-  "categories": [
-    "THF_Tools",
-    "ERP_Tools"
-  ],
-  "pins": [],
   "tools": [
     {
       "id": "khai-trien-tole-pro-sheet-metal-unfolder-cad-3d",

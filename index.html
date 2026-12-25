@@ -14,7 +14,7 @@
     (function () {
       const qs = new URLSearchParams(window.location.search);
       const isAdminMode = qs.get('mode') === 'admin' || window.location.hash === '#admin';
-      const manifestHref = isAdminMode ? './manifest-admin.json?v=4.5.0' : './manifest.json?v=4.5.0';
+      const manifestHref = isAdminMode ? './manifest-admin.json?v=4.6.0' : './manifest.json?v=4.6.0';
       const link = document.createElement('link');
       link.rel = 'manifest';
       link.href = manifestHref;
